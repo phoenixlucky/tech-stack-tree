@@ -362,6 +362,160 @@ table.matrix {
 .pipeline-five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .pipeline-eight { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
+/* ---------- Search stack ---------- */
+.search-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.search-card {
+  --search-accent: #2c7a67;
+  --search-soft: #e7f3ee;
+  min-width: 0;
+  padding: 18px 18px 17px;
+  border: 1px solid #e2ebe4;
+  border-radius: 16px;
+  background:
+    radial-gradient(130% 160% at 0% 0%, rgba(44, 122, 103, .055), transparent 58%),
+    linear-gradient(180deg, #fff, #fbfdfb);
+  box-shadow: 0 1px 0 #fff inset, var(--shadow-sm);
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.search-card.rg {
+  --search-accent: #9a5b3a;
+  --search-soft: #f7ede6;
+  background:
+    radial-gradient(130% 160% at 0% 0%, rgba(154, 91, 58, .06), transparent 58%),
+    linear-gradient(180deg, #fff, #fdfbf9);
+}
+.search-card:hover,
+.search-card:focus-within {
+  border-color: #cfe0d5;
+  box-shadow: 0 14px 30px -20px rgba(21, 42, 38, .4);
+  transform: translateY(-2px);
+}
+.search-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.search-kind {
+  color: var(--search-accent);
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+.search-ver {
+  padding: 3px 8px;
+  border: 1px solid #e2ebe5;
+  border-radius: 999px;
+  color: #45675a;
+  background: #f7fbf8;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.search-card h3 {
+  margin: 8px 0 4px;
+  color: #283e38;
+  font-size: 23px;
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+.search-tagline {
+  margin: 0;
+  color: #5c6e67;
+  font-size: 11px;
+  line-height: 1.65;
+}
+.search-list {
+  display: grid;
+  gap: 7px;
+  margin: 13px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.search-list li {
+  position: relative;
+  padding-left: 13px;
+  color: #53645e;
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+.search-list li::before {
+  position: absolute;
+  top: .58em;
+  left: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  content: "";
+  background: var(--search-accent);
+  opacity: .72;
+}
+.search-list code,
+.search-flow code {
+  padding: 1px 4px;
+  border: 1px solid #e4ebe6;
+  border-radius: 4px;
+  color: #35584b;
+  background: #f8fbf8;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  white-space: nowrap;
+}
+.search-fit {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #edf1ee;
+}
+.search-fit h4 {
+  margin: 0 0 4px;
+  color: #6a8075;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.search-fit p {
+  margin: 0;
+  color: #5c6e67;
+  font-size: 10px;
+  line-height: 1.62;
+}
+.search-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin: 14px 0;
+  padding: 11px 13px;
+  border: 1px solid #e0e9e2;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .75);
+  box-shadow: 0 1px 0 #fff inset;
+}
+.search-flow span {
+  padding: 5px 9px;
+  border: 1px solid #e5ece7;
+  border-radius: 7px;
+  color: #435a51;
+  background: #fff;
+  font-size: 9.5px;
+  line-height: 1.4;
+}
+.search-flow b {
+  color: #93a69c;
+  font-weight: 500;
+}
+.search-flow .is-search { color: #2c7a67; border-color: #d6e9e1; background: #f4faf7; }
+.search-flow .is-index { color: #8a5a3a; border-color: #ecdcd2; background: #fbf4ef; }
+
 /* ---------- Ecosystem ---------- */
 .eco-grid {
   display: grid;
@@ -492,6 +646,7 @@ h2[id] { scroll-margin-top: 92px; }
   .agent-grid .branch { grid-column: 1 / -1; }
   .surface-grid { grid-template-columns: 1fr; }
   .eco-grid { grid-template-columns: 1fr; }
+  .search-grid { grid-template-columns: 1fr; }
   .pipeline-five,
   .pipeline-eight { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .layer-row { grid-template-columns: 34px minmax(0, 1fr); gap: 12px; padding: 13px 14px; }
@@ -501,5 +656,6 @@ h2[id] { scroll-margin-top: 92px; }
 @media (max-width: 460px) {
   .pipeline-five,
   .pipeline-eight { grid-template-columns: 1fr; }
+  .search-fit { grid-template-columns: 1fr; }
   .site-footer { align-items: flex-start; flex-direction: column; }
 }

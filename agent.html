@@ -214,7 +214,8 @@
                   <li><b>VCS</b> diff / 分支</li>
                   <li><b>Worktrees</b> 并行工作区</li>
                   <li><b>Watcher</b> 文件变更</li>
-                  <li><b>Search</b> 代码 / 网络</li>
+                  <li><b>ripgrep</b> 无索引扫描</li>
+                  <li><b>tgrep</b> 三元索引</li>
                   <li><b>Shell Scanner</b> 命令分析</li>
                 </ul>
               </div>
@@ -588,6 +589,172 @@
             </div>
           </section>
 
+          <section class="section-block" aria-labelledby="search-title">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">SEARCH STACK · 代码搜索</p>
+                <h2 id="search-title">grep 工具背后的两条搜索路径</h2>
+              </div>
+              <p class="section-intro">同一个 grep 工具契约，底层可以是无索引全量扫描，也可以是三元索引加常驻服务。结果语义要一致，成本与新鲜度不同。</p>
+            </div>
+
+            <div class="search-grid">
+              <article class="search-card rg">
+                <div class="search-top">
+                  <span class="search-kind">SCAN · 无索引</span>
+                  <span class="search-ver">16.0.0</span>
+                </div>
+                <h3>ripgrep</h3>
+                <p class="search-tagline">每次查询直接遍历候选文件，结果永远对应磁盘当前字节。</p>
+                <ul class="search-list">
+                  <li>递归正则搜索，尊重 <code>.gitignore</code>、隐藏文件与二进制过滤</li>
+                  <li>支持 literal、smart-case、glob 与文件类型过滤</li>
+                  <li>启动即用，不需要索引、常驻进程或额外存储</li>
+                  <li>原生 JSON 与 <code>--vimgrep</code> 输出，便于工具解析和跳转</li>
+                  <li>成本随仓库总字节增长，重复查询不会复用上一次的工作</li>
+                </ul>
+                <div class="search-fit">
+                  <div>
+                    <h4>适合</h4>
+                    <p>小中仓库、一次性查询、CI、冷克隆，以及必须看到最新字节的搜索。</p>
+                  </div>
+                  <div>
+                    <h4>代价</h4>
+                    <p>每次全量扫描；超大 monorepo 上更容易碰到工具的 30 秒超时。</p>
+                  </div>
+                </div>
+              </article>
+
+              <article class="search-card tg">
+                <div class="search-top">
+                  <span class="search-kind">INDEX · 三元索引</span>
+                  <span class="search-ver">1.2.9</span>
+                </div>
+                <h3>tgrep</h3>
+                <p class="search-tagline">先建 trigram 索引，再用索引收窄候选文件，最后并行运行正则验证。</p>
+                <ul class="search-list">
+                  <li>索引保存在 <code>.tgrep/</code>，将三字节片段映射到候选文件</li>
+                  <li><code>tgrep serve .</code> 常驻后台，客户端通过本机 TCP 发送 JSON-RPC 2.0</li>
+                  <li>解析顺序：server → 本地索引 → 文件系统扫描，三者命令不变</li>
+                  <li>兼容 ripgrep 常用 flag 与 <code>--json</code>，已有 <code>rg</code> 解析器可直接复用</li>
+                  <li>2026-08-24 基准：18 个仓库/平台组合中 17 个快于 ripgrep，0.93×–51.9×</li>
+                  <li>已集成进 GitHub Copilot CLI，并为 Codex / pi 提供 MCP 工具与启动钩子</li>
+                </ul>
+                <div class="search-fit">
+                  <div>
+                    <h4>适合</h4>
+                    <p>大仓库、长会话、重复搜索、多 worktree，以及希望把 grep 从“每次全扫”变成“查询索引”的 Agent。</p>
+                  </div>
+                  <div>
+                    <h4>代价</h4>
+                    <p>首次建索引；watcher 异步刷新可能滞后；index / serve / search 的 flag 必须保持一致。</p>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="search-flow" aria-label="代码搜索路径">
+              <span>grep 工具</span>
+              <b>→</b>
+              <span>后端选择</span>
+              <b>→</b>
+              <span class="is-index">tgrep 索引</span>
+              <b>或</b>
+              <span class="is-search">ripgrep 扫描</span>
+              <b>→</b>
+              <span>候选文件</span>
+              <b>→</b>
+              <span>正则验证</span>
+              <b>→</b>
+              <span>截断 / 排序</span>
+              <b>→</b>
+              <span>模型上下文</span>
+            </div>
+
+            <div class="matrix-wrap">
+              <table class="matrix">
+                <thead>
+                  <tr>
+                    <th scope="col">维度</th>
+                    <th scope="col">ripgrep</th>
+                    <th scope="col">tgrep</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>索引</strong></td>
+                    <td>无索引，直接遍历文件</td>
+                    <td>trigram postings，存放在 <code>.tgrep/</code></td>
+                  </tr>
+                  <tr>
+                    <td><strong>查询路径</strong></td>
+                    <td>遍历 → 逐文件匹配</td>
+                    <td>正则拆 trigram → 候选文件 → 并行正则验证</td>
+                  </tr>
+                  <tr>
+                    <td><strong>常驻服务</strong></td>
+                    <td>不需要</td>
+                    <td>可选 <code>serve</code>；长会话推荐保持热索引</td>
+                  </tr>
+                  <tr>
+                    <td><strong>首次成本</strong></td>
+                    <td>立即开始</td>
+                    <td>首次建索引；建好之前查询会回退扫描</td>
+                  </tr>
+                  <tr>
+                    <td><strong>新鲜度</strong></td>
+                    <td>总是当前磁盘字节</td>
+                    <td>server 异步刷新；<code>--no-index</code> 可强制读当前文件</td>
+                  </tr>
+                  <tr>
+                    <td><strong>兼容性</strong></td>
+                    <td>原生 <code>--json</code> / <code>--vimgrep</code></td>
+                    <td>兼容 ripgrep 常用 flag 与 JSON 记录格式</td>
+                  </tr>
+                  <tr>
+                    <td><strong>典型选择</strong></td>
+                    <td>小中仓库、CI、一次性查询</td>
+                    <td>大仓库、重复查询、长会话与多 worktree</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p class="extension-caption" style="margin-top: 14px;">Agent 接入不是“把命令丢给 shell”这么简单：工具契约、权限资源、新鲜度与输出预算都需要显式设计。</p>
+            <div class="crosscut-grid">
+              <article class="crosscut-item tech-tip" tabindex="0" data-tip="grep 工具通常暴露 pattern、path、include、caseSensitive、literal 与 limit；底层可替换为 ripgrep 或 tgrep，但返回结构要保持 path、line、preview。">
+                <span class="crosscut-tag">TOOL</span>
+                <h3>工具契约</h3>
+                <p>模型只描述“搜什么、在哪搜、怎么筛”；后端负责遍历、匹配与结果整形。</p>
+              </article>
+              <article class="crosscut-item tech-tip" tabindex="0" data-tip="权限资源是请求的正则或字面模式，而不是搜索路径；通过 shell 调用 rg / tgrep 时仍受 shell 命令权限约束。">
+                <span class="crosscut-tag">PERM</span>
+                <h3>权限资源</h3>
+                <p><code>grep</code> 权限匹配模式本身；走 shell 的搜索还要单独经过 shell 规则。</p>
+              </article>
+              <article class="crosscut-item tech-tip" tabindex="0" data-tip="tgrep 的 watcher 是异步的，刚写完的文件可能还不在索引里；需要精确读取当前字节时使用 --no-index。">
+                <span class="crosscut-tag">FRESH</span>
+                <h3>新鲜度</h3>
+                <p>索引可能滞后一次写入；ripgrep 无此问题，但每次都要付出全量扫描成本。</p>
+              </article>
+              <article class="crosscut-item tech-tip" tabindex="0" data-tip="OpenCode 的 grep 工具默认最多返回 100 行、搜索超时 30 秒；先用 -l 找文件，再用 -C 读上下文，避免把整棵树塞进上下文。">
+                <span class="crosscut-tag">BUDGET</span>
+                <h3>输出预算</h3>
+                <p>默认 100 行 / 30 秒；广查询先用 <code>-l</code>，再用 <code>-C</code> 精确读文件。</p>
+              </article>
+              <article class="crosscut-item tech-tip" tabindex="0" data-tip="把 tgrep 暴露给模型时，应 canonicalize 搜索根目录、白名单化 flag，并在模式前加 --；退出码 1 表示无匹配，不是错误。">
+                <span class="crosscut-tag">SAFE</span>
+                <h3>参数与路径</h3>
+                <p>限制搜索根在仓库内、白名单化 flag、模式前加 <code>--</code>；区分退出码 1 与 2。</p>
+              </article>
+              <article class="crosscut-item tech-tip" tabindex="0" data-tip=".tgrep/ 是生成产物，不应提交；index、serve、search 的 max-filesize、ignore、index-path 要保持一致，重建前先停 server 或使用 reload。">
+                <span class="crosscut-tag">OPS</span>
+                <h3>索引运维</h3>
+                <p><code>.tgrep/</code> 不入库；flag 对齐；重建前停服务或用 reload，避免读写同一索引。</p>
+              </article>
+            </div>
+          </section>
+
           <section class="section-block" aria-labelledby="assembly-title">
             <div class="section-head">
               <div>
@@ -939,22 +1106,22 @@
                   </li>
                   <li>
                     <strong>Claude Code</strong>
-                    <span class="eco-ver">2.1.327</span>
+                    <span class="eco-ver">2.1.332</span>
                     <span class="eco-desc">Anthropic 终端编码代理；Skills / hooks / MCP</span>
                   </li>
                   <li>
                     <strong>Codex CLI</strong>
-                    <span class="eco-ver">0.170.0</span>
+                    <span class="eco-ver">0.172.0</span>
                     <span class="eco-desc">OpenAI 终端代理；沙箱与审批流</span>
                   </li>
                   <li>
                     <strong>Gemini CLI</strong>
-                    <span class="eco-ver">0.68.0</span>
+                    <span class="eco-ver">0.71.1</span>
                     <span class="eco-desc">Google 开源终端代理；MCP 扩展</span>
                   </li>
                   <li>
                     <strong>Qwen Code</strong>
-                    <span class="eco-ver">0.28.0</span>
+                    <span class="eco-ver">0.29.1</span>
                     <span class="eco-desc">Gemini CLI 路线的开源分支</span>
                   </li>
                   <li>
@@ -964,12 +1131,12 @@
                   </li>
                   <li>
                     <strong>Goose</strong>
-                    <span class="eco-ver">1.60.1</span>
+                    <span class="eco-ver">1.61.1</span>
                     <span class="eco-desc">Block 开源本地代理；MCP 扩展</span>
                   </li>
                   <li>
                     <strong>Crush</strong>
-                    <span class="eco-ver">0.101.0</span>
+                    <span class="eco-ver">0.104.0</span>
                     <span class="eco-desc">Charm 的终端代理；多模型</span>
                   </li>
                   <li>
@@ -992,7 +1159,7 @@
                   </li>
                   <li>
                     <strong>Devin Desktop</strong>
-                    <span class="eco-ver">3.14.30819</span>
+                    <span class="eco-ver">3.15.14</span>
                     <span class="eco-desc">原 Windsurf；Devin Local + ACP</span>
                   </li>
                   <li>
@@ -1002,7 +1169,7 @@
                   </li>
                   <li>
                     <strong>Cline</strong>
-                    <span class="eco-ver">4.1.26</span>
+                    <span class="eco-ver">4.1.28</span>
                     <span class="eco-desc">VS Code 开源代理；MCP 市场</span>
                   </li>
                   <li>
@@ -1017,7 +1184,7 @@
                   </li>
                   <li>
                     <strong>Zed</strong>
-                    <span class="eco-ver">1.28.1</span>
+                    <span class="eco-ver">1.30.2</span>
                     <span class="eco-desc">原生编辑器；ACP 客户端</span>
                   </li>
                   <li>
@@ -1035,27 +1202,27 @@
                 <ul class="eco-list">
                   <li>
                     <strong>LangGraph</strong>
-                    <span class="eco-ver">1.2.22</span>
+                    <span class="eco-ver">1.2.24</span>
                     <span class="eco-desc">状态图编排；持久化与人工介入</span>
                   </li>
                   <li>
                     <strong>CrewAI</strong>
-                    <span class="eco-ver">1.15.41</span>
+                    <span class="eco-ver">1.15.45</span>
                     <span class="eco-desc">角色化多代理协作</span>
                   </li>
                   <li>
                     <strong>OpenAI Agents SDK</strong>
-                    <span class="eco-ver">0.25.0</span>
+                    <span class="eco-ver">0.26.0</span>
                     <span class="eco-desc">handoff / guardrail / tracing</span>
                   </li>
                   <li>
                     <strong>Claude Agent SDK</strong>
-                    <span class="eco-ver">0.3.327</span>
+                    <span class="eco-ver">0.3.332</span>
                     <span class="eco-desc">把 Claude Code 能力嵌入应用</span>
                   </li>
                   <li>
                     <strong>Google ADK</strong>
-                    <span class="eco-ver">2.14.1</span>
+                    <span class="eco-ver">2.15.1</span>
                     <span class="eco-desc">多代理开发套件</span>
                   </li>
                   <li>
@@ -1065,27 +1232,27 @@
                   </li>
                   <li>
                     <strong>PydanticAI</strong>
-                    <span class="eco-ver">2.70.0</span>
+                    <span class="eco-ver">2.77.0</span>
                     <span class="eco-desc">类型化 Agent 框架</span>
                   </li>
                   <li>
                     <strong>Vercel AI SDK</strong>
-                    <span class="eco-ver">7.0.176</span>
+                    <span class="eco-ver">7.0.185</span>
                     <span class="eco-desc">TS 流式 UI 与工具调用</span>
                   </li>
                   <li>
                     <strong>Mastra</strong>
-                    <span class="eco-ver">1.84.0</span>
+                    <span class="eco-ver">1.86.0</span>
                     <span class="eco-desc">TypeScript Agent / workflow 框架</span>
                   </li>
                   <li>
                     <strong>Dify</strong>
-                    <span class="eco-ver">1.19.0</span>
+                    <span class="eco-ver">1.20.0</span>
                     <span class="eco-desc">可视化 LLM 应用与工作流</span>
                   </li>
                   <li>
                     <strong>n8n</strong>
-                    <span class="eco-ver">2.48.4</span>
+                    <span class="eco-ver">2.49.8</span>
                     <span class="eco-desc">自动化工作流；AI 节点</span>
                   </li>
                 </ul>
@@ -1113,7 +1280,7 @@
                   </li>
                   <li>
                     <strong>MCP Inspector</strong>
-                    <span class="eco-ver">2.15.0</span>
+                    <span class="eco-ver">2.17.0</span>
                     <span class="eco-desc">MCP 调试与检查工具</span>
                   </li>
                   <li>
@@ -1176,12 +1343,12 @@
                   </li>
                   <li>
                     <strong>Ollama</strong>
-                    <span class="eco-ver">0.40.17</span>
+                    <span class="eco-ver">0.40.20</span>
                     <span class="eco-desc">本地模型运行与 API</span>
                   </li>
                   <li>
                     <strong>LM Studio / Bionic</strong>
-                    <span class="eco-ver">1.2.1</span>
+                    <span class="eco-ver">1.2.3</span>
                     <span class="eco-desc">本地模型桌面端；Bionic 代理</span>
                   </li>
                   <li>
@@ -1191,7 +1358,7 @@
                   </li>
                   <li>
                     <strong>LiteLLM</strong>
-                    <span class="eco-ver">1.110.0</span>
+                    <span class="eco-ver">1.111.1</span>
                     <span class="eco-desc">多 provider 统一网关</span>
                   </li>
                   <li>
@@ -1208,28 +1375,38 @@
               </article>
 
               <article class="eco-card">
-                <span class="eco-tag">MCP SERVICE / OPS</span>
-                <h3>MCP 服务与运行支撑</h3>
-                <p>把外部系统接成工具，并为 Agent 提供观测、评测与隔离执行环境。</p>
+                <span class="eco-tag">MCP / SEARCH / OPS</span>
+                <h3>MCP、搜索与运行支撑</h3>
+                <p>把外部系统接成工具，并为 Agent 提供代码搜索、观测、评测与隔离执行环境。</p>
                 <ul class="eco-list">
                   <li>
+                    <strong>ripgrep</strong>
+                    <span class="eco-ver">16.0.0</span>
+                    <span class="eco-desc">无索引递归正则搜索</span>
+                  </li>
+                  <li>
+                    <strong>tgrep</strong>
+                    <span class="eco-ver">1.2.9</span>
+                    <span class="eco-desc">trigram 索引 + 常驻服务；Copilot CLI 集成</span>
+                  </li>
+                  <li>
                     <strong>Playwright MCP</strong>
-                    <span class="eco-ver">0.0.85</span>
+                    <span class="eco-ver">0.0.86</span>
                     <span class="eco-desc">浏览器自动化 MCP</span>
                   </li>
                   <li>
                     <strong>Context7 MCP</strong>
-                    <span class="eco-ver">4.7.3</span>
+                    <span class="eco-ver">4.9.1</span>
                     <span class="eco-desc">文档检索 MCP</span>
                   </li>
                   <li>
                     <strong>Sentry MCP</strong>
-                    <span class="eco-ver">0.49.0</span>
+                    <span class="eco-ver">0.51.0</span>
                     <span class="eco-desc">错误与 issue 上下文</span>
                   </li>
                   <li>
                     <strong>GitHub MCP Server</strong>
-                    <span class="eco-ver">2.2.0</span>
+                    <span class="eco-ver">2.3.0</span>
                     <span class="eco-desc">仓库、PR 与 issue 操作</span>
                   </li>
                   <li>
@@ -1249,17 +1426,17 @@
                   </li>
                   <li>
                     <strong>LangSmith</strong>
-                    <span class="eco-ver">0.15.0</span>
+                    <span class="eco-ver">0.16.3</span>
                     <span class="eco-desc">trace / eval 平台 SDK</span>
                   </li>
                   <li>
                     <strong>OpenTelemetry Collector</strong>
-                    <span class="eco-ver">1.71.0</span>
+                    <span class="eco-ver">1.72.0</span>
                     <span class="eco-desc">统一遥测采集</span>
                   </li>
                   <li>
                     <strong>E2B</strong>
-                    <span class="eco-ver">2.64.0</span>
+                    <span class="eco-ver">2.66.0</span>
                     <span class="eco-desc">Agent 沙箱执行环境</span>
                   </li>
                   <li>
@@ -1270,7 +1447,7 @@
                 </ul>
               </article>
             </div>
-            <p class="eco-note">版本为 npm / PyPI / GitHub Releases 或官方稳定发布渠道的公开快照，检查于 2026-11-18；闭源桌面端与托管服务通常没有可引用的独立版本，以官方滚动更新为准。此清单用于生态定位，不表示本页架构依赖或功能等价。</p>
+            <p class="eco-note">版本为 npm / PyPI / GitHub Releases 或官方稳定发布渠道的公开快照，检查于 2026-11-30；闭源桌面端与托管服务通常没有可引用的独立版本，以官方滚动更新为准。此清单用于生态定位，不表示本页架构依赖或功能等价。</p>
           </section>
 
           <section class="section-block" aria-labelledby="tradeoffs-title">
