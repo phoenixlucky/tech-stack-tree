@@ -595,163 +595,104 @@
                 <p class="section-kicker">SEARCH STACK · 代码搜索</p>
                 <h2 id="search-title">grep 工具背后的两条搜索路径</h2>
               </div>
-              <p class="section-intro">同一个 grep 工具契约，底层可以是无索引全量扫描，也可以是三元索引加常驻服务。结果语义要一致，成本与新鲜度不同。</p>
+              <p class="section-intro">同一个 grep 工具契约，底层可以是无索引全量扫描，也可以是三元索引加常驻服务。结果语义一致，成本与新鲜度不同。</p>
             </div>
 
             <div class="search-grid">
               <article class="search-card rg">
                 <div class="search-top">
-                  <span class="search-kind">SCAN · 无索引</span>
+                  <span class="search-kind">SCAN</span>
                   <span class="search-ver">16.0.0</span>
                 </div>
-                <h3>ripgrep</h3>
-                <p class="search-tagline">每次查询直接遍历候选文件，结果永远对应磁盘当前字节。</p>
-                <ul class="search-list">
-                  <li>递归正则搜索，尊重 <code>.gitignore</code>、隐藏文件与二进制过滤</li>
-                  <li>支持 literal、smart-case、glob 与文件类型过滤</li>
-                  <li>启动即用，不需要索引、常驻进程或额外存储</li>
-                  <li>原生 JSON 与 <code>--vimgrep</code> 输出，便于工具解析和跳转</li>
-                  <li>成本随仓库总字节增长，重复查询不会复用上一次的工作</li>
-                </ul>
-                <div class="search-fit">
-                  <div>
-                    <h4>适合</h4>
-                    <p>小中仓库、一次性查询、CI、冷克隆，以及必须看到最新字节的搜索。</p>
-                  </div>
-                  <div>
-                    <h4>代价</h4>
-                    <p>每次全量扫描；超大 monorepo 上更容易碰到工具的 30 秒超时。</p>
-                  </div>
+                <div class="search-title-row">
+                  <h3>ripgrep</h3>
+                  <span class="search-mode">无索引</span>
                 </div>
+                <p class="search-tagline">每次查询直接遍历候选文件，结果永远对应磁盘当前字节。</p>
+                <div class="search-metrics">
+                  <div><span>索引</span><strong>无</strong></div>
+                  <div><span>新鲜度</span><strong>实时</strong></div>
+                  <div><span>查询成本</span><strong>O(bytes)</strong></div>
+                </div>
+                <code class="search-code"><span class="prompt">$</span>rg -n --hidden "TODO" src</code>
+                <ul class="search-list">
+                  <li>递归正则，尊重 <code>.gitignore</code>、隐藏文件与二进制过滤</li>
+                  <li>literal、smart-case、glob 与类型过滤，启动即用</li>
+                  <li>原生 <code>--json</code> / <code>--vimgrep</code>，便于工具解析和跳转</li>
+                </ul>
+                <div class="search-fit"><b>适合</b><span>小中仓库 · CI · 冷克隆 · 必须看到最新字节</span></div>
               </article>
 
               <article class="search-card tg">
                 <div class="search-top">
-                  <span class="search-kind">INDEX · 三元索引</span>
+                  <span class="search-kind">INDEX</span>
                   <span class="search-ver">1.2.9</span>
                 </div>
-                <h3>tgrep</h3>
-                <p class="search-tagline">先建 trigram 索引，再用索引收窄候选文件，最后并行运行正则验证。</p>
-                <ul class="search-list">
-                  <li>索引保存在 <code>.tgrep/</code>，将三字节片段映射到候选文件</li>
-                  <li><code>tgrep serve .</code> 常驻后台，客户端通过本机 TCP 发送 JSON-RPC 2.0</li>
-                  <li>解析顺序：server → 本地索引 → 文件系统扫描，三者命令不变</li>
-                  <li>兼容 ripgrep 常用 flag 与 <code>--json</code>，已有 <code>rg</code> 解析器可直接复用</li>
-                  <li>2026-08-24 基准：18 个仓库/平台组合中 17 个快于 ripgrep，0.93×–51.9×</li>
-                  <li>已集成进 GitHub Copilot CLI，并为 Codex / pi 提供 MCP 工具与启动钩子</li>
-                </ul>
-                <div class="search-fit">
-                  <div>
-                    <h4>适合</h4>
-                    <p>大仓库、长会话、重复搜索、多 worktree，以及希望把 grep 从“每次全扫”变成“查询索引”的 Agent。</p>
-                  </div>
-                  <div>
-                    <h4>代价</h4>
-                    <p>首次建索引；watcher 异步刷新可能滞后；index / serve / search 的 flag 必须保持一致。</p>
-                  </div>
+                <div class="search-title-row">
+                  <h3>tgrep</h3>
+                  <span class="search-mode">三元索引</span>
                 </div>
+                <p class="search-tagline">先建 trigram 索引，再用索引收窄候选文件，最后并行运行正则验证。</p>
+                <div class="search-metrics">
+                  <div><span>索引</span><strong>trigram</strong></div>
+                  <div><span>新鲜度</span><strong>近实时</strong></div>
+                  <div><span>基准加速</span><strong>0.93–51.9×</strong></div>
+                </div>
+                <code class="search-code"><span class="prompt">$</span>tgrep serve .<br><span class="prompt">$</span>tgrep -- "TODO" .</code>
+                <ul class="search-list">
+                  <li>索引放在 <code>.tgrep/</code>；<code>serve</code> 常驻，本机 TCP + JSON-RPC 2.0</li>
+                  <li>server → 本地索引 → 文件系统扫描，三级回退，命令不变</li>
+                  <li>兼容 rg 常用 flag 与 <code>--json</code>；18 个组合中 17 个快于 ripgrep</li>
+                </ul>
+                <div class="search-fit"><b>适合</b><span>大仓库 · 重复查询 · 长会话 · 多 worktree</span></div>
               </article>
             </div>
 
-            <div class="search-flow" aria-label="代码搜索路径">
-              <span>grep 工具</span>
-              <b>→</b>
-              <span>后端选择</span>
-              <b>→</b>
-              <span class="is-index">tgrep 索引</span>
-              <b>或</b>
-              <span class="is-search">ripgrep 扫描</span>
-              <b>→</b>
-              <span>候选文件</span>
-              <b>→</b>
-              <span>正则验证</span>
-              <b>→</b>
-              <span>截断 / 排序</span>
-              <b>→</b>
-              <span>模型上下文</span>
+            <p class="search-choose"><span>WHEN TO USE WHICH</span> 按仓库规模与新鲜度要求切换后端</p>
+            <div class="search-decisions" aria-label="如何选择搜索后端">
+              <div class="search-decision"><span>冷克隆 / CI / 一次性查询</span><strong>ripgrep</strong></div>
+              <div class="search-decision"><span>必须读取最新磁盘字节</span><strong>ripgrep</strong></div>
+              <div class="search-decision"><span>大仓库反复搜索</span><strong class="is-tg">tgrep</strong></div>
+              <div class="search-decision"><span>长会话 / 多 worktree</span><strong class="is-tg">tgrep</strong></div>
             </div>
 
-            <div class="matrix-wrap">
-              <table class="matrix">
-                <thead>
-                  <tr>
-                    <th scope="col">维度</th>
-                    <th scope="col">ripgrep</th>
-                    <th scope="col">tgrep</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>索引</strong></td>
-                    <td>无索引，直接遍历文件</td>
-                    <td>trigram postings，存放在 <code>.tgrep/</code></td>
-                  </tr>
-                  <tr>
-                    <td><strong>查询路径</strong></td>
-                    <td>遍历 → 逐文件匹配</td>
-                    <td>正则拆 trigram → 候选文件 → 并行正则验证</td>
-                  </tr>
-                  <tr>
-                    <td><strong>常驻服务</strong></td>
-                    <td>不需要</td>
-                    <td>可选 <code>serve</code>；长会话推荐保持热索引</td>
-                  </tr>
-                  <tr>
-                    <td><strong>首次成本</strong></td>
-                    <td>立即开始</td>
-                    <td>首次建索引；建好之前查询会回退扫描</td>
-                  </tr>
-                  <tr>
-                    <td><strong>新鲜度</strong></td>
-                    <td>总是当前磁盘字节</td>
-                    <td>server 异步刷新；<code>--no-index</code> 可强制读当前文件</td>
-                  </tr>
-                  <tr>
-                    <td><strong>兼容性</strong></td>
-                    <td>原生 <code>--json</code> / <code>--vimgrep</code></td>
-                    <td>兼容 ripgrep 常用 flag 与 JSON 记录格式</td>
-                  </tr>
-                  <tr>
-                    <td><strong>典型选择</strong></td>
-                    <td>小中仓库、CI、一次性查询</td>
-                    <td>大仓库、重复查询、长会话与多 worktree</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <p class="extension-caption" style="margin-top: 14px;">Agent 接入不是“把命令丢给 shell”这么简单：工具契约、权限资源、新鲜度与输出预算都需要显式设计。</p>
-            <div class="crosscut-grid">
-              <article class="crosscut-item tech-tip" tabindex="0" data-tip="grep 工具通常暴露 pattern、path、include、caseSensitive、literal 与 limit；底层可替换为 ripgrep 或 tgrep，但返回结构要保持 path、line、preview。">
-                <span class="crosscut-tag">TOOL</span>
-                <h3>工具契约</h3>
-                <p>模型只描述“搜什么、在哪搜、怎么筛”；后端负责遍历、匹配与结果整形。</p>
-              </article>
-              <article class="crosscut-item tech-tip" tabindex="0" data-tip="权限资源是请求的正则或字面模式，而不是搜索路径；通过 shell 调用 rg / tgrep 时仍受 shell 命令权限约束。">
-                <span class="crosscut-tag">PERM</span>
-                <h3>权限资源</h3>
-                <p><code>grep</code> 权限匹配模式本身；走 shell 的搜索还要单独经过 shell 规则。</p>
-              </article>
-              <article class="crosscut-item tech-tip" tabindex="0" data-tip="tgrep 的 watcher 是异步的，刚写完的文件可能还不在索引里；需要精确读取当前字节时使用 --no-index。">
-                <span class="crosscut-tag">FRESH</span>
-                <h3>新鲜度</h3>
-                <p>索引可能滞后一次写入；ripgrep 无此问题，但每次都要付出全量扫描成本。</p>
-              </article>
-              <article class="crosscut-item tech-tip" tabindex="0" data-tip="OpenCode 的 grep 工具默认最多返回 100 行、搜索超时 30 秒；先用 -l 找文件，再用 -C 读上下文，避免把整棵树塞进上下文。">
-                <span class="crosscut-tag">BUDGET</span>
-                <h3>输出预算</h3>
-                <p>默认 100 行 / 30 秒；广查询先用 <code>-l</code>，再用 <code>-C</code> 精确读文件。</p>
-              </article>
-              <article class="crosscut-item tech-tip" tabindex="0" data-tip="把 tgrep 暴露给模型时，应 canonicalize 搜索根目录、白名单化 flag，并在模式前加 --；退出码 1 表示无匹配，不是错误。">
-                <span class="crosscut-tag">SAFE</span>
-                <h3>参数与路径</h3>
-                <p>限制搜索根在仓库内、白名单化 flag、模式前加 <code>--</code>；区分退出码 1 与 2。</p>
-              </article>
-              <article class="crosscut-item tech-tip" tabindex="0" data-tip=".tgrep/ 是生成产物，不应提交；index、serve、search 的 max-filesize、ignore、index-path 要保持一致，重建前先停 server 或使用 reload。">
-                <span class="crosscut-tag">OPS</span>
-                <h3>索引运维</h3>
-                <p><code>.tgrep/</code> 不入库；flag 对齐；重建前停服务或用 reload，避免读写同一索引。</p>
-              </article>
+            <div class="search-integration">
+              <div class="search-int-head">
+                <span class="search-int-kicker">AGENT INTEGRATION</span>
+                <h3>接入 Agent 的四个约束</h3>
+                <p>后端可以替换，契约不能漂移：模型看到的是同一种 grep 工具，只是成本与新鲜度不同。</p>
+              </div>
+              <ol class="search-checklist">
+                <li>
+                  <span class="num">01</span>
+                  <div>
+                    <strong>工具契约</strong>
+                    <p>暴露 pattern、path、include、literal、limit；返回 path / line / preview，让模型不需要感知后端。</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="num">02</span>
+                  <div>
+                    <strong>权限与路径</strong>
+                    <p><code>grep</code> 权限匹配模式本身；搜索根 canonicalize 在仓库内，模式前加 <code>--</code>，flag 用白名单。</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="num">03</span>
+                  <div>
+                    <strong>新鲜度</strong>
+                    <p>tgrep 的 watcher 异步刷新，刚写完的文件可能还不在索引里；需要精确字节时用 <code>--no-index</code>。</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="num">04</span>
+                  <div>
+                    <strong>输出与退出码</strong>
+                    <p>默认 100 行 / 30 秒；广查询先用 <code>-l</code> 再 <code>-C</code>。退出码 1 是“无匹配”，2 才是错误。</p>
+                  </div>
+                </li>
+              </ol>
+              <p class="search-footnote">索引运维：<code>.tgrep/</code> 不入库；index、serve、search 的 max-filesize、ignore 与 index-path 保持一致，重建前停服务或用 reload。</p>
             </div>
           </section>
 
