@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f7f2">
-    <meta name="description" content="Python 架构图谱：CPython 3.15.2 最新稳定版、源码到字节码的执行链路、对象与分代 GC、GIL 与自由线程构建、uv 打包，以及 Python Sidecar 与 MCP 的进程边界。">
+    <meta name="description" content="Python 架构图谱：CPython 3.15.3 最新稳定版、源码到字节码的执行链路、对象与分代 GC、GIL 与自由线程构建、uv 打包，以及 Python Sidecar 与 MCP 的进程边界。">
     <title>Python 架构图谱 · 3.15 最新版与运行时</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="python.css">
@@ -34,10 +34,10 @@
             <div class="intro-main">
               <h1 id="page-title">Python <span>架构图谱</span></h1>
               <p class="intro-copy">从源码到字节码，从引用计数到分代 GC，从 GIL 到自由线程构建，再到 uv 锁定的运行时与 MCP Sidecar 的进程边界——把解释器内部和桌面应用集成放在同一张图上。</p>
-              <p class="version-note">最新稳定版 3.15.2 · 2026-10-25 发布 · 悬停或聚焦条目查看说明</p>
+              <p class="version-note">最新稳定版 3.15.3 · 2026-12-08 发布 · 悬停或聚焦条目查看说明</p>
             </div>
             <div class="intro-aside">
-              <div class="version-pill"><span class="status-dot"></span> Python <strong class="versioned tech-tip" tabindex="0" aria-label="Python 3.15.2，当前最新稳定版。" data-tip="CPython 3.15.2：2026-10-25 发布的 3.15 系列补丁版，处于 bugfix 维护阶段。" data-package="python" data-version="3.15.2" data-package-name="Python" data-package-url="https://www.python.org/downloads/">3.15.2</strong> <span>Latest stable</span></div>
+              <div class="version-pill"><span class="status-dot"></span> Python <strong class="versioned tech-tip" tabindex="0" aria-label="Python 3.15.3，当前最新稳定版。" data-tip="CPython 3.15.3：2026-12-08 发布的 3.15 系列补丁版，处于 bugfix 维护阶段。" data-package="python" data-version="3.15.3" data-package-name="Python" data-package-url="https://www.python.org/downloads/">3.15.3</strong> <span>Latest stable</span></div>
               <div class="stack-chips" aria-label="Python 架构能力标签">
                 <span class="stack-chip chip-runtime">CPython</span>
                 <span class="stack-chip chip-bytecode">Bytecode</span>
@@ -56,7 +56,7 @@
             <span class="root-symbol" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="root-label">CPYTHON 3.15</span>
             <strong>Language Runtime</strong>
-            <span class="root-version">3.15.2 stable</span>
+            <span class="root-version">3.15.3 stable</span>
           </div>
           <div class="trunk" aria-hidden="true"></div>
 
@@ -106,18 +106,18 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">LATEST RELEASE · 最新稳定版</p>
-                <h2 id="latest-title">3.15.2 是当前最新稳定版</h2>
+                <h2 id="latest-title">3.15.3 是当前最新稳定版</h2>
               </div>
-              <p class="section-intro">Python 3.15 于 2026-10-09 首次发布；3.15.2 是 2026-10-25 的补丁版本，处于 bugfix 维护阶段，安全支持计划到 2031-10。</p>
+              <p class="section-intro">Python 3.15 于 2026-10-09 首次发布；3.15.3 是 2026-12-08 的补丁版本，处于 bugfix 维护阶段，安全支持计划到 2031-10。</p>
             </div>
 
             <div class="latest-card">
               <div class="latest-main">
                 <span class="latest-kicker">LATEST STABLE · CPYTHON</span>
-                <strong class="latest-version">3.15.2</strong>
-                <p>3.15 系列带来显式惰性导入、<code>frozendict</code> 与 <code>sentinel</code> 内建类型、默认 UTF-8、推导式解包、Tachyon 采样剖析器，以及自由线程构建的稳定 ABI。3.15.2 以补丁修复为主。</p>
+                <strong class="latest-version">3.15.3</strong>
+                <p>3.15 系列带来显式惰性导入、<code>frozendict</code> 与 <code>sentinel</code> 内建类型、默认 UTF-8、推导式解包、Tachyon 采样剖析器，以及自由线程构建的稳定 ABI。3.15.3 包含约 423 项错误修复、构建改进与文档更新，以补丁修复为主。</p>
                 <div class="latest-actions">
-                  <a href="https://www.python.org/downloads/release/python-3152/" target="_blank" rel="noopener noreferrer">下载 3.15.2 ↗</a>
+                  <a href="https://www.python.org/downloads/release/python-3153/" target="_blank" rel="noopener noreferrer">下载 3.15.3 ↗</a>
                   <a href="https://docs.python.org/3.15/whatsnew/3.15.html" target="_blank" rel="noopener noreferrer">3.15 新特性 ↗</a>
                   <a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">全部版本 ↗</a>
                 </div>
@@ -125,7 +125,7 @@
               <dl class="latest-facts">
                 <div>
                   <dt>发布日期</dt>
-                  <dd>2026-10-25</dd>
+                  <dd>2026-12-08</dd>
                 </div>
                 <div>
                   <dt>维护状态</dt>
@@ -411,10 +411,10 @@ lazy from pathlib import Path</pre>
             </div>
 
             <ol class="pipeline-track pipeline-eight">
-              <li class="pipeline-stage tech-tip" tabindex="0" data-tip="固定 Python 3.15.2 补丁版本，并明确使用默认 GIL 构建还是 free-threaded 构建；不要让用户机器上的系统 Python 决定运行时。">
+              <li class="pipeline-stage tech-tip" tabindex="0" data-tip="固定 Python 3.15.3 补丁版本，并明确使用默认 GIL 构建还是 free-threaded 构建；不要让用户机器上的系统 Python 决定运行时。">
                 <span class="pipeline-index">01</span>
                 <h3>选择解释器</h3>
-                <p>固定 3.15.2；明确 GIL / free-threaded 构建。</p>
+                <p>固定 3.15.3；明确 GIL / free-threaded 构建。</p>
               </li>
               <li class="pipeline-stage tech-tip" tabindex="0" data-tip="在 pyproject.toml 声明依赖，用 uv.lock 锁定完整依赖图，并为平台相关依赖保留标记与哈希。">
                 <span class="pipeline-index">02</span>
@@ -541,7 +541,7 @@ lazy from pathlib import Path</pre>
                 <span class="guard-tag">RUNTIME</span>
                 <h3>运行时护栏</h3>
                 <ul class="guard-list">
-                  <li>固定 Python 3.15.2 补丁版本，不依赖用户系统解释器。</li>
+                  <li>固定 Python 3.15.3 补丁版本，不依赖用户系统解释器。</li>
                   <li>默认 GIL 与 free-threaded 构建分开测试、分开发布。</li>
                   <li>限制可用 C 扩展，记录来源与 ABI tag。</li>
                   <li>为启动、导入与工具调用设置超时和内存上限。</li>
@@ -579,10 +579,10 @@ lazy from pathlib import Path</pre>
               <p class="section-intro">六个问题回答清楚，运行时与部署基本就稳了；回答不清，通常会在 ABI、编码或进程回收上付出代价。</p>
             </div>
             <div class="check-grid">
-              <article class="check-card tech-tip" tabindex="0" data-tip="解释器版本与构建方式是否固定：3.15.2 的默认 GIL 构建还是 free-threaded 构建，决定线程模型与 wheel 选择。">
+              <article class="check-card tech-tip" tabindex="0" data-tip="解释器版本与构建方式是否固定：3.15.3 的默认 GIL 构建还是 free-threaded 构建，决定线程模型与 wheel 选择。">
                 <span class="check-no">01</span>
                 <h3>解释器是否固定</h3>
-                <p>3.15.2 补丁版本、GIL / free-threaded 构建与平台都明确。</p>
+                <p>3.15.3 补丁版本、GIL / free-threaded 构建与平台都明确。</p>
               </article>
               <article class="check-card tech-tip" tabindex="0" data-tip="依赖是否完全锁定并可复现：pyproject、uv.lock、哈希、平台标记和 Python 版本约束都在版本控制里。">
                 <span class="check-no">02</span>
