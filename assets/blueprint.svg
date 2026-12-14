@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 560 320" fill="none">
+  <defs>
+    <linearGradient id="orange" x2=".8" y2="1">
+      <stop stop-color="#ffab55"/><stop offset=".53" stop-color="#ff7429"/><stop offset="1" stop-color="#ff5316"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#ee5410"/><stop offset=".46" stop-color="#ff782d"/><stop offset=".52" stop-color="#ea4709"/><stop offset="1" stop-color="#cc3800"/>
+    </linearGradient>
+    <linearGradient id="silver">
+      <stop stop-color="#babcc1"/><stop offset=".45" stop-color="#eeeff3"/><stop offset=".54" stop-color="#c0c2c8"/><stop offset="1" stop-color="#92959e"/>
+    </linearGradient>
+    <linearGradient id="graphite">
+      <stop stop-color="#272830"/><stop offset=".45" stop-color="#444751"/><stop offset=".53" stop-color="#1e1f26"/><stop offset="1" stop-color="#111217"/>
+    </linearGradient>
+    <linearGradient id="slate" x2=".8" y2=".7">
+      <stop stop-color="#787b87"/><stop offset="1" stop-color="#32343c"/>
+    </linearGradient>
+    <filter id="blur" x="-40%" y="-50%" width="180%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+    <path id="face" d="M-116 -9L-18 -62Q0 -71 18 -62L116 -9Q133 0 116 9L18 62Q0 71 -18 62L-116 9Q-133 0 -116 -9Z"/>
+    <path id="wall" d="M-124.5 0V18Q-124.5 23 -116 27L-18 80Q0 89 18 80L116 27Q124.5 23 124.5 18V0Z"/>
+    <g id="cube" stroke="#db4c0d" stroke-width=".8" stroke-linejoin="round">
+      <path fill="#ff843c" d="M0 0L-14 -8V8L0 16Z"/><path fill="#e54c09" d="M0 0L14 -8V8L0 16Z"/>
+      <path fill="#ffab68" d="M0 0L-14 -8L0 -16L14 -8Z"/>
+    </g>
+    <path id="cross" d="M-5 0H5M0 -5V5" stroke="#888b96" stroke-width="1.3"/>
+    <circle id="pin" r="3.5" fill="#fff" stroke="#fc631e" stroke-width="1.7"/>
+    <g id="vents" stroke-linecap="round" stroke-width="3" transform="skewY(-28)">
+      <path d="M0 0v5m6 -5v5m6 -5v5m6 -5v5m6 -5v5m6 -5v5"/>
+    </g>
+  </defs>
+
+  <!-- Isometric routing and registration marks -->
+  <g stroke="#b9bbc3" stroke-width="1" stroke-linejoin="round">
+    <path d="M17 174L117 120V81L188 43M376 52L450 92V129L540 178M16 145L258 276Q280 288 302 276L548 143" stroke-dasharray="4 5"/>
+    <path d="M36 210L367 31M181 303L512 124M42 108L395 299M169 31L521 221" opacity=".57"/>
+    <path d="M81 252L440 58M126 62L476 251M280 9V312" stroke-dasharray="3 5"/>
+    <path d="M201 152L89 212L89 235L55 253M372 167L484 228V250L511 265M365 144L465 90V62L499 44M192 153L70 87V66"/>
+  </g>
+  <g stroke="#ff8543" stroke-width="1.35">
+    <path d="M49 167L108 199L197 151M358 164L433 123L473 145L523 118M342 198L435 248V266"/>
+    <path d="M125 112V159M436 77V123M122 237V265L163 287" stroke-dasharray="3 4"/>
+  </g>
+  <use xlink:href="#cross" x="33" y="119"/><use xlink:href="#cross" x="194" y="37"/>
+  <use xlink:href="#cross" x="397" y="38"/><use xlink:href="#cross" x="532" y="214"/>
+  <use xlink:href="#cross" x="93" y="284"/><use xlink:href="#cross" x="371" y="286"/>
+  <use xlink:href="#pin" x="49" y="167"/><use xlink:href="#pin" x="523" y="118"/>
+  <use xlink:href="#pin" x="435" y="266"/><use xlink:href="#pin" x="163" y="287"/>
+  <use xlink:href="#pin" x="70" y="66"/><use xlink:href="#pin" x="484" y="228"/>
+  <use xlink:href="#pin" x="89" y="212"/><use xlink:href="#pin" x="499" y="44"/>
+  <use xlink:href="#cube" x="125" y="100"/><use xlink:href="#cube" transform="translate(436 75) scale(.67)"/>
+  <use xlink:href="#cube" transform="translate(122 237) scale(.62)"/><use xlink:href="#cube" transform="translate(466 193) scale(1.12)"/>
+
+  <!-- Three machined layers -->
+  <g transform="translate(280 207)">
+    <use xlink:href="#face" y="29" fill="#242021" opacity=".24" filter="url(#blur)"/>
+    <use xlink:href="#wall" fill="url(#graphite)" stroke="#16171d"/>
+    <use xlink:href="#face" fill="url(#slate)" stroke="#636672"/>
+    <use xlink:href="#face" y="-14" fill="#07080d" opacity=".85" filter="url(#blur)" transform="scale(.91)"/>
+    <use xlink:href="#vents" x="69" y="37" stroke="#090a0d"/>
+    <path d="M-98 24l7 4m6 3 7 4m6 3 7 4" stroke="#ff772a" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(280 148)">
+    <use xlink:href="#wall" fill="url(#silver)" stroke="#9fa1ac"/>
+    <use xlink:href="#face" fill="#fbfbfd" stroke="#dddfe5"/>
+    <use xlink:href="#face" y="-13" fill="#653824" opacity=".35" filter="url(#blur)" transform="scale(.91)"/>
+    <use xlink:href="#vents" x="69" y="37" stroke="#6a6d76"/>
+    <path d="M-98 24l7 4m6 3 7 4m6 3 7 4" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(280 89)">
+    <use xlink:href="#wall" fill="url(#edge)" stroke="#e34605"/>
+    <use xlink:href="#face" fill="url(#orange)" stroke="#ff9b57" stroke-width="1.5"/>
+    <use xlink:href="#face" transform="scale(.92)" stroke="#fff" opacity=".28" stroke-dasharray="3 4"/>
+    <g transform="scale(1 .68)" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-28 -21L-50 0L-28 21M28 -21L50 0L28 21M11 -31L-11 31"/>
+    </g>
+    <path d="M-98 24l7 4m6 3 7 4m6 3 7 4" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+    <use xlink:href="#vents" x="69" y="37" stroke="#aa380e"/>
+  </g>
+</svg>

@@ -18,9 +18,6 @@
   border-top: 1px solid rgba(205, 216, 209, .7);
 }
 
-/* Give the MCP host slightly more room for its version pill. */
-.root-node { width: min(410px, 100%); }
-
 /* ---------- Topology ---------- */
 .topology {
   display: grid;

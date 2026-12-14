@@ -19,9 +19,6 @@
   border-top: 1px solid rgba(205, 216, 209, .7);
 }
 
-/* Give the CPython root node a little more room. */
-.root-node { width: min(410px, 100%); }
-
 /* ---------- Latest release ---------- */
 .latest-card {
   display: grid;

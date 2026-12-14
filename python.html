@@ -3,11 +3,13 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f5f7f2">
+    <meta name="theme-color" content="#fafaf9">
     <meta name="description" content="Python 架构图谱：CPython 3.15.3 最新稳定版、源码到字节码的执行链路、对象与分代 GC、GIL 与自由线程构建、uv 打包，以及 Python Sidecar 与 MCP 的进程边界。">
     <title>Python 架构图谱 · 3.15 最新版与运行时</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="python.css">
+    <link rel="icon" href="assets/stack.svg">
+    <script src="search.js" defer></script>
     <script src="tooltips.js" defer></script>
     <script src="version-alerts.js" defer></script>
   </head>
@@ -15,8 +17,8 @@
     <div class="page-shell">
       <header class="site-header">
         <a class="brand" href="index.html" aria-label="Ethan Wilkins 技术栈首页">
-          <span class="brand-mark" aria-hidden="true">E</span>
-          <span>ETHAN WILKINS</span>
+          <img src="assets/stack.svg" alt="" width="34" height="34">
+          <span>Ethan Wilkins</span>
         </a>
         <nav class="header-nav" aria-label="页面导航">
           <a class="header-link" href="index.html">技术栈总览</a>
@@ -24,12 +26,15 @@
           <a class="header-link" href="mcp.html">MCP 架构</a>
           <a class="header-link is-current" href="python.html" aria-current="page">Python 架构</a>
         </nav>
-        <span class="header-note"><span class="header-pulse" aria-hidden="true"></span>解释器 · 并发 · 打包</span>
+        <button class="search-trigger" type="button" aria-label="搜索本页" aria-haspopup="dialog" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+          <span>搜索本页</span><kbd>Ctrl K</kbd>
+        </button>
       </header>
 
       <main id="top">
         <section class="intro" aria-labelledby="page-title">
-          <p class="eyebrow"><span class="eyebrow-dot"></span> PYTHON BLUEPRINT <span class="eyebrow-line"></span> 04 / 04</p>
+          <p class="eyebrow">PYTHON BLUEPRINT <span class="eyebrow-line"></span> 04 / 04</p>
           <div class="intro-row">
             <div class="intro-main">
               <h1 id="page-title">Python <span>架构图谱</span></h1>
@@ -52,57 +57,55 @@
         </section>
 
         <section class="architecture" aria-label="Python 架构总览">
-          <div class="root-node">
-            <span class="root-symbol" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="root-label">CPYTHON 3.15</span>
-            <strong>Language Runtime</strong>
-            <span class="root-version">3.15.3 stable</span>
-          </div>
-          <div class="trunk" aria-hidden="true"></div>
-
-          <p class="flow-caption">两条链路 · TWO PATHS</p>
-          <div class="flow-paths">
-            <div class="flow-path">
-              <span class="flow-path-label"><b>EXEC</b> 执行链路</span>
-              <div class="flow-ribbon" aria-label="Python 源码到字节码的执行链路">
-                <span class="flow-step flow-ui">源码 .py</span>
-                <span class="flow-link" aria-hidden="true">→</span>
-                <span class="flow-step">Tokenizer</span>
-                <span class="flow-link" aria-hidden="true">→</span>
-                <span class="flow-step flow-core">Parser / AST</span>
-                <span class="flow-link" aria-hidden="true">→</span>
-                <span class="flow-step">Compiler</span>
-                <span class="flow-link" aria-hidden="true">→</span>
-                <span class="flow-step flow-mcp">Bytecode</span>
-                <span class="flow-link" aria-hidden="true">→</span>
-                <span class="flow-step flow-mcp">Adaptive Eval / JIT</span>
-                <span class="flow-link" aria-hidden="true">→</span>
-                <span class="flow-step flow-core">Objects &amp; GC</span>
+          <div class="path-panel">
+            <div class="root-node">
+              <img src="assets/python.svg" width="32" height="34" alt="">
+              <strong>Language Runtime</strong>
+              <span class="root-version">3.15.3 stable</span>
+              <span class="root-label">CPYTHON 3.15</span>
+              <span class="flow-caption">两条链路</span>
+            </div>
+            <div class="flow-paths">
+              <div class="flow-path">
+                <span class="flow-path-label"><b>EXEC</b> 执行链路</span>
+                <div class="flow-ribbon" aria-label="Python 源码到字节码的执行链路">
+                  <span class="flow-step flow-ui">源码 .py</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step">Tokenizer</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step flow-core">Parser / AST</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step">Compiler</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step flow-mcp">Bytecode</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step flow-mcp">Adaptive Eval / JIT</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step flow-core">Objects &amp; GC</span>
+                </div>
+              </div>
+              <div class="flow-path">
+                <span class="flow-path-label"><b>SIDECAR</b> 进程边界</span>
+                <div class="flow-ribbon" aria-label="Python Sidecar 与 MCP 的集成链路">
+                  <span class="flow-step flow-ui">Rust Core</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step">spawn / env</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step flow-core">uv venv</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step flow-mcp">Python 3.15</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step flow-mcp">MCP SDK</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step">stdio JSON-RPC</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step flow-core">结果回填</span>
+                </div>
               </div>
             </div>
-            <div class="flow-path">
-              <span class="flow-path-label"><b>SIDECAR</b> 进程边界</span>
-              <div class="flow-ribbon" aria-label="Python Sidecar 与 MCP 的集成链路">
-                <span class="flow-step flow-ui">Rust Core</span>
-                <span class="flow-link" aria-hidden="true">→</span>
-                <span class="flow-step">spawn / env</span>
-                <span class="flow-link" aria-hidden="true">→</span>
-                <span class="flow-step flow-core">uv venv</span>
-                <span class="flow-link" aria-hidden="true">→</span>
-                <span class="flow-step flow-mcp">Python 3.15</span>
-                <span class="flow-link" aria-hidden="true">→</span>
-                <span class="flow-step flow-mcp">MCP SDK</span>
-                <span class="flow-link" aria-hidden="true">→</span>
-                <span class="flow-step">stdio JSON-RPC</span>
-                <span class="flow-link" aria-hidden="true">→</span>
-                <span class="flow-step flow-core">结果回填</span>
-              </div>
-            </div>
           </div>
 
-          <div class="trunk trunk-lower" aria-hidden="true"></div>
-
-          <section class="section-block" aria-labelledby="latest-title" style="margin-top: 0; padding-top: 0; border-top: 0;">
+          <section class="section-block" aria-labelledby="latest-title">
             <div class="section-head">
               <div>
                 <p class="section-kicker">LATEST RELEASE · 最新稳定版</p>

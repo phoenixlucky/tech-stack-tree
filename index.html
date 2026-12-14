@@ -3,10 +3,12 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f5f7f2">
+    <meta name="theme-color" content="#fafaf9">
     <meta name="description" content="Ethan Wilkins 技术栈：Tauri 桌面应用架构，覆盖 Rust 核心、TypeScript MCP Adapter、Vue 界面、Go / Python 侧车工具、横切工程能力与交付链路。">
     <title>Ethan Wilkins 技术栈 · 架构图谱</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="assets/stack.svg">
+    <script src="search.js" defer></script>
     <script src="tooltips.js" defer></script>
     <script src="version-alerts.js" defer></script>
   </head>
@@ -14,8 +16,8 @@
     <div class="page-shell">
       <header class="site-header">
         <a class="brand" href="#top" aria-label="Ethan Wilkins 技术栈首页">
-          <span class="brand-mark" aria-hidden="true">E</span>
-          <span>ETHAN WILKINS</span>
+          <img src="assets/stack.svg" alt="" width="34" height="34">
+          <span>Ethan Wilkins</span>
         </a>
         <nav class="header-nav" aria-label="页面导航">
           <a class="header-link is-current" href="index.html" aria-current="page">技术栈总览</a>
@@ -23,88 +25,86 @@
           <a class="header-link" href="mcp.html">MCP 架构</a>
           <a class="header-link" href="python.html">Python 架构</a>
         </nav>
-        <span class="header-note"><span class="header-pulse" aria-hidden="true"></span>桌面应用 · 技术架构</span>
+        <button class="search-trigger" type="button" aria-label="搜索本页" aria-haspopup="dialog" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+          <span>搜索本页</span><kbd>Ctrl K</kbd>
+        </button>
       </header>
 
-      <main id="top">
+      <main id="top" class="overview">
         <section class="intro" aria-labelledby="page-title">
-          <p class="eyebrow"><span class="eyebrow-dot"></span> APPLICATION BLUEPRINT <span class="eyebrow-line"></span> 01 / 04</p>
+          <p class="eyebrow">APPLICATION BLUEPRINT <span class="eyebrow-line"></span> 01 / 04</p>
           <div class="intro-row">
             <div class="intro-main">
               <h1 id="page-title">Ethan Wilkins <span>技术栈</span></h1>
-              <p class="intro-copy">从界面交互到系统能力，再到模型调用、数据工具与交付链路，梳理桌面应用的模块边界、横切约束和端到端路径。</p>
-              <p class="version-note">悬停或聚焦条目查看说明 · 依赖版本每日检查</p>
-            </div>
-            <div class="intro-aside">
-              <div class="version-pill"><span class="status-dot"></span> Tauri <strong class="versioned tech-tip" tabindex="0" aria-label="Tauri 2.13.0 stable，跨平台桌面应用框架。" data-tip="跨平台桌面应用框架；Rust 负责原生核心，Web 前端负责界面。" data-package="tauri" data-version="2.13.0" data-package-name="Tauri" data-package-url="https://crates.io/crates/tauri">2.13.0</strong> <span>Stable</span></div>
+              <p class="intro-copy">从界面交互到系统能力，再到模型调用、数据工具与交付链路，<br>梳理桌面应用的模块边界、横切约束和端到端路径。</p>
               <div class="stack-chips" aria-label="技术栈分支">
-                <span class="stack-chip chip-rust">Rust</span>
-                <span class="stack-chip chip-mcp">MCP</span>
-                <span class="stack-chip chip-vue">Vue</span>
-                <span class="stack-chip chip-go">Go</span>
-                <span class="stack-chip chip-python">Python</span>
-                <span class="stack-chip chip-ops">Security</span>
-                <span class="stack-chip chip-ops">Delivery</span>
+                <a class="stack-chip" href="#rust"><img src="assets/rust.svg" width="17" height="17" alt="">Rust</a>
+                <a class="stack-chip" href="#mcp"><img src="assets/mcp.svg" width="17" height="17" alt="">MCP</a>
+                <a class="stack-chip" href="#vue"><img src="assets/vue.svg" width="17" height="17" alt="">Vue</a>
+                <a class="stack-chip" href="#go"><img src="assets/go.svg" width="29" height="17" alt="">Go</a>
+                <a class="stack-chip" href="#python"><img src="assets/python.svg" width="17" height="17" alt="">Python</a>
+                <a class="stack-chip" href="#crosscut"><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6ZM8 12l3 3 5-6"/></svg>Security</a>
+                <a class="stack-chip" href="#delivery"><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7v10l10 5 10-5V7ZM2 7l10 5 10-5M12 12v10M7 4.5l10 5"/></svg>Delivery</a>
               </div>
             </div>
           </div>
         </section>
 
         <section class="architecture" aria-label="Ethan Wilkins 技术栈架构">
-          <div class="root-node">
-            <span class="root-symbol" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="root-label">DESKTOP APP SHELL</span>
-            <strong>Tauri</strong>
-            <span class="root-version">2.13.0 Stable</span>
-          </div>
-          <div class="trunk" aria-hidden="true"></div>
-
-          <p class="flow-caption">跨层调用路径 · CALL PATHS</p>
-          <div class="flow-paths">
-            <div class="flow-path">
-              <span class="flow-path-label"><b>UI</b> 界面调用</span>
-              <div class="flow-ribbon" aria-label="界面调用路径">
-                <span class="flow-step flow-ui">Vue 界面</span>
-                <span class="flow-link" aria-hidden="true">↔</span>
-                <span class="flow-step">Tauri IPC</span>
-                <span class="flow-link" aria-hidden="true">↔</span>
-                <span class="flow-step">Command Handler</span>
-                <span class="flow-link" aria-hidden="true">↔</span>
-                <span class="flow-step flow-core">Domain / Service</span>
-                <span class="flow-link" aria-hidden="true">↔</span>
-                <span class="flow-step flow-core">System APIs</span>
+          <div class="path-panel">
+            <div class="root-node">
+              <img src="assets/tauri.svg" width="32" height="34" alt="">
+              <strong>Tauri</strong>
+              <span class="root-version"><span class="versioned tech-tip" tabindex="0" aria-label="Tauri 2.13.0 stable，跨平台桌面应用框架。" data-tip="跨平台桌面应用框架；Rust 负责原生核心，Web 前端负责界面。" data-package="tauri" data-version="2.13.0" data-package-name="Tauri" data-package-url="https://crates.io/crates/tauri">2.13.0</span><span class="stable">Stable</span></span>
+              <span class="root-label">桌面应用外壳</span>
+              <span class="flow-caption">跨层调用路径</span>
+            </div>
+            <div class="flow-paths">
+              <div class="flow-path">
+                <span class="flow-path-label"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></svg> 界面调用</span>
+                <div class="flow-ribbon" aria-label="界面调用路径">
+                  <span class="flow-step flow-ui">Vue 界面</span>
+                  <span class="flow-link" aria-hidden="true">↔</span>
+                  <span class="flow-step">Tauri IPC</span>
+                  <span class="flow-link" aria-hidden="true">↔</span>
+                  <span class="flow-step">Command Handler</span>
+                  <span class="flow-link" aria-hidden="true">↔</span>
+                  <span class="flow-step flow-core">Domain / Service</span>
+                  <span class="flow-link" aria-hidden="true">↔</span>
+                  <span class="flow-step flow-core">System APIs</span>
+                </div>
+              </div>
+              <div class="flow-path">
+                <span class="flow-path-label"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="4" y="7" width="16" height="14" rx="3"/><path d="M12 7V3H8m1 9v4m6-4v4M1 12v4m22-4v4"/></svg> 模型调用</span>
+                <div class="flow-ribbon" aria-label="模型调用路径">
+                  <span class="flow-step flow-mcp">MCP Client</span>
+                  <span class="flow-link" aria-hidden="true">↔</span>
+                  <span class="flow-step flow-mcp">stdio / HTTP</span>
+                  <span class="flow-link" aria-hidden="true">↔</span>
+                  <span class="flow-step flow-mcp">MCP Adapter</span>
+                  <span class="flow-link" aria-hidden="true">↔</span>
+                  <span class="flow-step flow-mcp">Tool Registry</span>
+                  <span class="flow-link" aria-hidden="true">↔</span>
+                  <span class="flow-step">IPC Bridge</span>
+                  <span class="flow-link" aria-hidden="true">↔</span>
+                  <span class="flow-step flow-core">Domain / Service</span>
+                </div>
               </div>
             </div>
-            <div class="flow-path">
-              <span class="flow-path-label"><b>AI</b> 模型调用</span>
-              <div class="flow-ribbon" aria-label="模型调用路径">
-                <span class="flow-step flow-mcp">MCP Client</span>
-                <span class="flow-link" aria-hidden="true">↔</span>
-                <span class="flow-step flow-mcp">stdio / HTTP</span>
-                <span class="flow-link" aria-hidden="true">↔</span>
-                <span class="flow-step flow-mcp">MCP Adapter</span>
-                <span class="flow-link" aria-hidden="true">↔</span>
-                <span class="flow-step flow-mcp">Tool Registry</span>
-                <span class="flow-link" aria-hidden="true">↔</span>
-                <span class="flow-step">IPC Bridge</span>
-                <span class="flow-link" aria-hidden="true">↔</span>
-                <span class="flow-step flow-core">Domain / Service</span>
-              </div>
-            </div>
           </div>
-          <div class="trunk trunk-lower" aria-hidden="true"></div>
           <div class="branch-connector" aria-hidden="true"><span></span><span></span><span></span></div>
 
           <div class="branch-grid">
-            <section class="branch branch-rust" aria-labelledby="rust-title">
+            <section id="rust" class="branch branch-rust" aria-labelledby="rust-title">
               <div class="branch-heading">
-                <span class="branch-index">01</span>
+                <img class="branch-logo" src="assets/rust.svg" width="38" height="38" alt="">
                 <div>
                   <p class="branch-kicker">NATIVE CORE</p>
                   <h2 id="rust-title" class="tech-tip" tabindex="0" aria-label="Rust 1.100.1 stable，桌面应用原生核心语言。" data-tip="系统核心语言：承载业务逻辑、系统接口和 IPC 服务。">Rust <span class="version-inline versioned" data-package="rust" data-version="1.100.1" data-package-name="Rust" data-package-url="https://blog.rust-lang.org/releases/latest/">1.100.1 stable</span></h2>
                   <p class="branch-description">承载业务规则与系统访问，并通过 IPC 为界面和 Sidecar 提供本机服务。</p>
                 </div>
-                <span class="branch-glyph" aria-hidden="true">R</span>
+                <span class="branch-index">01</span>
               </div>
 
               <div class="module-list">
@@ -187,15 +187,15 @@
               </div>
             </section>
 
-            <section class="branch branch-mcp" aria-labelledby="mcp-title">
+            <section id="mcp" class="branch branch-mcp" aria-labelledby="mcp-title">
               <div class="branch-heading">
-                <span class="branch-index">02</span>
+                <img class="branch-logo" src="assets/mcp.svg" width="38" height="38" alt="">
                 <div>
                   <p class="branch-kicker">INDEPENDENT SIDECAR</p>
-                  <h2 id="mcp-title" class="tech-tip" tabindex="0" aria-label="TypeScript MCP Adapter，独立 sidecar，承载 MCP 服务端和客户端。" data-tip="独立 sidecar：使用官方 TypeScript MCP SDK 暴露本地能力并连接外部 MCP 服务。">TypeScript MCP Adapter</h2>
+                  <h2 id="mcp-title" class="tech-tip" tabindex="0" aria-label="TypeScript MCP Adapter，独立 sidecar，承载 MCP 服务端和客户端。" data-tip="独立 sidecar：使用官方 TypeScript MCP SDK 暴露本地能力并连接外部 MCP 服务。">MCP Adapter <span class="version-inline">TypeScript</span></h2>
                   <p class="branch-description">把本地能力封装成模型可调用的接口，也可连接外部 MCP 服务。</p>
                 </div>
-                <span class="branch-glyph glyph-mcp" aria-hidden="true">M</span>
+                <span class="branch-index">02</span>
               </div>
 
               <div class="module-list">
@@ -297,15 +297,15 @@
               </div>
             </section>
 
-            <section class="branch branch-vue" aria-labelledby="vue-title">
+            <section id="vue" class="branch branch-vue" aria-labelledby="vue-title">
               <div class="branch-heading">
-                <span class="branch-index">03</span>
+                <img class="branch-logo" src="assets/vue.svg" width="38" height="38" alt="">
                 <div>
                   <p class="branch-kicker">USER INTERFACE</p>
                   <h2 id="vue-title" class="tech-tip" tabindex="0" aria-label="Vue 3.5.47 stable，桌面应用用户界面框架。" data-tip="用户界面框架：负责组织桌面应用的组件、页面和交互。">Vue <span class="version-inline versioned" data-package="vue" data-version="3.5.47" data-package-name="Vue" data-package-url="https://www.npmjs.com/package/vue">3.5.47 stable</span></h2>
                   <p class="branch-description">负责窗口内的页面、状态和交互，通过 Tauri IPC 调用 Rust 能力。</p>
                 </div>
-                <span class="branch-glyph glyph-vue" aria-hidden="true">V</span>
+                <span class="branch-index">03</span>
               </div>
 
               <div class="module-list">
@@ -383,15 +383,15 @@
               </div>
             </section>
 
-            <section class="branch branch-go" aria-labelledby="go-title">
+            <section id="go" class="branch branch-go" aria-labelledby="go-title">
               <div class="branch-heading">
-                <span class="branch-index">04</span>
+                <img class="branch-logo" src="assets/go.svg" width="38" height="38" alt="">
                 <div>
                   <p class="branch-kicker">LOCAL SIDECAR</p>
                   <h2 id="go-title" class="tech-tip" tabindex="0" aria-label="Go 1.27.5 stable，本地 sidecar 与命令行工具语言。" data-tip="本地 sidecar 语言：以单文件二进制承载高并发工具服务、CLI 与系统集成任务。">Go <span class="version-inline versioned" data-package="go" data-version="1.27.5" data-package-name="Go" data-package-url="https://go.dev/dl/">1.27.5 stable</span></h2>
                   <p class="branch-description">编译为单文件二进制，承载本地 sidecar、CLI 工具与并发任务，降低分发与运行环境成本。</p>
                 </div>
-                <span class="branch-glyph glyph-go" aria-hidden="true">GO</span>
+                <span class="branch-index">04</span>
               </div>
 
               <div class="module-list">
@@ -452,15 +452,15 @@
               </div>
             </section>
 
-            <section class="branch branch-python" aria-labelledby="python-title">
+            <section id="python" class="branch branch-python" aria-labelledby="python-title">
               <div class="branch-heading">
-                <span class="branch-index">05</span>
+                <img class="branch-logo" src="assets/python.svg" width="38" height="38" alt="">
                 <div>
                   <p class="branch-kicker">AI &amp; DATA TOOLING</p>
                   <h2 id="python-title" class="tech-tip" tabindex="0" aria-label="Python 3.15.3 stable，模型评测与数据处理语言。" data-tip="数据与模型工具语言：承载评测脚本、数据处理和自动化任务，通过 MCP 与本地 IPC 交换结果。">Python <span class="version-inline versioned" data-package="python" data-version="3.15.3" data-package-name="Python" data-package-url="https://www.python.org/downloads/">3.15.3 stable</span></h2>
                   <p class="branch-description">承载模型评测、数据处理与自动化脚本，通过 MCP 和本地 IPC 与核心服务交换结果。</p>
                 </div>
-                <span class="branch-glyph glyph-python" aria-hidden="true">PY</span>
+                <span class="branch-index">05</span>
               </div>
 
               <div class="module-list">
@@ -521,7 +521,7 @@
             </section>
           </div>
 
-          <section class="crosscut" aria-labelledby="crosscut-title">
+          <section id="crosscut" class="crosscut" aria-labelledby="crosscut-title">
             <div class="section-head">
               <div>
                 <p class="section-kicker">CROSS-CUTTING · 横切关注点</p>
@@ -563,7 +563,7 @@
             </div>
           </section>
 
-          <section class="delivery" aria-labelledby="delivery-title">
+          <section id="delivery" class="delivery" aria-labelledby="delivery-title">
             <div class="section-head">
               <div>
                 <p class="section-kicker">DELIVERY PIPELINE · 交付链路</p>
@@ -607,6 +607,7 @@
         </section>
         <aside id="version-notice" class="version-notice" role="status" aria-live="polite" aria-atomic="true" hidden>
           <div class="notice-heading"><span class="notice-icon" aria-hidden="true">↗</span><strong id="version-summary">正在检查版本…</strong></div>
+          <p class="notice-meta">依赖版本每日检查。悬停或聚焦技术条目可查看说明。</p>
           <p id="version-meta" class="notice-meta"></p>
           <ul id="version-update-list" class="version-update-list"></ul>
         </aside>
