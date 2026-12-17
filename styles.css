@@ -1115,6 +1115,11 @@ a:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; border-r
   .site-footer { letter-spacing: .04em; }
 }
 
+@media (max-width: 400px) {
+  .header-link { font-size: 11px; letter-spacing: -.02em; }
+  .header-nav { gap: 2px; }
+}
+
 @media (max-width: 700px) {
   .crosscut-grid,
   .pipeline-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }

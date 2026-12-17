@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fafaf9">
+    <meta name="description" content="X Web 架构图谱：从 React Native for Web 到流式 SSR，从自研路由器到 TanStack Router 与 Tailwind，从 x.com/i/api 到 api.x.com；拆解 22 秒到 2.7 秒的实验室口径，并对照静态预渲染站点的取舍。">
+    <title>X Web 架构图谱 · 流式 SSR、接口迁移与 2.7 秒</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="x.css">
+    <link rel="icon" href="assets/stack.svg">
+    <script src="search.js" defer></script>
+    <script src="tooltips.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="brand" href="index.html" aria-label="Ethan Wilkins 技术栈首页">
+          <img src="assets/stack.svg" alt="" width="34" height="34">
+          <span>Ethan Wilkins</span>
+        </a>
+        <nav class="header-nav" aria-label="页面导航">
+          <a class="header-link" href="index.html">技术栈总览</a>
+          <a class="header-link" href="agent.html">Agent 架构</a>
+          <a class="header-link" href="mcp.html">MCP 架构</a>
+          <a class="header-link" href="python.html">Python 架构</a>
+          <a class="header-link is-current" href="x.html" aria-current="page">X 架构</a>
+        </nav>
+        <button class="search-trigger" type="button" aria-label="搜索本页" aria-haspopup="dialog" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+          <span>搜索本页</span><kbd>Ctrl K</kbd>
+        </button>
+      </header>
+
+      <main id="top">
+        <section class="intro" aria-labelledby="page-title">
+          <p class="eyebrow">X WEB BLUEPRINT <span class="eyebrow-line"></span> 05 / 05</p>
+          <div class="intro-row">
+            <div class="intro-main">
+              <h1 id="page-title">X Web <span>架构图谱</span></h1>
+              <p class="intro-copy">旧版在浏览器里用 React Native for Web 现拼页面，新版把渲染搬到服务端、换掉路由体系，并把接口迁到 api.x.com。官方说慢网下个人主页首条帖子从 22 秒降到 2.7 秒；把四项变化拆开，分清官方口径、外部观察与真实体感，再看静态预渲染为什么同样成立。</p>
+              <p class="version-note">依据 X Engineering 2026-11-04《Rebuilding the global town square from scratch》· 悬停或聚焦条目查看说明</p>
+            </div>
+            <div class="intro-aside">
+              <div class="version-pill"><span class="status-dot"></span> X Web <strong>2026 rewrite</strong> <span>2026-11-04</span></div>
+              <div class="stack-chips" aria-label="X Web 架构标签">
+                <span class="stack-chip chip-rnw">React Native Web</span>
+                <span class="stack-chip chip-ssr">Streaming SSR</span>
+                <span class="stack-chip chip-router">TanStack Router</span>
+                <span class="stack-chip chip-tailwind">Tailwind</span>
+                <span class="stack-chip chip-api">api.x.com</span>
+                <span class="stack-chip chip-perf">22s → 2.7s</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="architecture" aria-label="X Web 架构总览">
+          <div class="path-panel">
+            <div class="root-node">
+              <img src="assets/route.svg" width="32" height="34" alt="">
+              <strong>x.com</strong>
+              <span class="root-version">rweb → 流式 SSR</span>
+              <span class="root-label">WEB CLIENT</span>
+              <span class="flow-caption">两条渲染路径</span>
+            </div>
+            <div class="flow-paths">
+              <div class="flow-path">
+                <span class="flow-path-label"><b class="x-path-tag">OLD</b> 旧版 rweb</span>
+                <div class="flow-ribbon" aria-label="旧版 React Native for Web 渲染路径">
+                  <span class="flow-step">x.com 应用外壳</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step flow-core">3.0–3.6 MB JS</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step">下载并执行 JS</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step flow-mcp">GraphQL 请求</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step flow-ui">客户端现拼首帖</span>
+                </div>
+              </div>
+              <div class="flow-path">
+                <span class="flow-path-label"><b class="x-path-tag is-new">NEW</b> 新版 SSR</span>
+                <div class="flow-ribbon" aria-label="新版流式 SSR 渲染路径">
+                  <span class="flow-step">x.com 请求</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step flow-ui">服务端取数</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step flow-core">流式 HTML + 首屏数据</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step flow-ui">首帖先到达</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step flow-mcp">浏览器水合</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <section class="section-block" aria-labelledby="four-title">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">FOUR CHANGES · 四项变化</p>
+                <h2 id="four-title">官方确认了什么，外部又观察到了什么</h2>
+              </div>
+              <p class="section-intro">渲染、路由与样式、接口域名、性能数字各是一件事；把它们混成一句“前端已死”，会同时看漏收益和代价。</p>
+            </div>
+
+            <div class="x-card-grid">
+              <article class="x-card is-plum">
+                <div class="x-card-head">
+                  <span class="x-card-index">01</span>
+                  <span class="x-card-kicker">RENDERING</span>
+                </div>
+                <h3>React Native for Web → 流式 SSR</h3>
+                <p>旧版页面在浏览器里现拼：拿到应用外壳后，先下载并执行 JavaScript，再沿着 GraphQL 链请求用户与帖子数据，最后才渲染出内容。新版改用 React 服务端与浏览器双端渲染，核心是<strong>流式 SSR 加 Suspense</strong>，首屏数据随第一次 HTML 响应逐块输出。</p>
+                <ul class="x-list">
+                  <li><b>旧栈：</b>rweb（responsive web），RNW 风格样式组件、Redux 与 Relay 并存、Flow 类型检查，以及现代与旧浏览器两套构建。</li>
+                  <li><b>旧服务端三套：</b>普通浏览器用 rweb，搜索爬虫用 rweb SSR，公开页面与链接预览用 Jetfuel SSR。</li>
+                  <li><b>新架构：</b>三类访客合到一个服务，普通用户拿流式 HTML，爬虫拿完整 HTML，预览机器人只拿头部元信息。</li>
+                </ul>
+              </article>
+
+              <article class="x-card is-cool">
+                <div class="x-card-head">
+                  <span class="x-card-index">02</span>
+                  <span class="x-card-kicker">ROUTER &amp; STYLES</span>
+                </div>
+                <h3>自研路由器 → TanStack Router 与 Tailwind</h3>
+                <p>官方文章只把路由称为“我们自己的路由器”和文件路由树。Jane Manchun Wong 与后续开发者对线上页面的观察指向 <strong>TanStack Router 与 TanStack Start</strong>，组件库 XDS 基于 <strong>Base UI 和 Tailwind CSS</strong>。</p>
+                <ul class="x-list">
+                  <li><b>口径区分：</b>TanStack Router 与 Tailwind 属于第三方观察，不是 X 官方博客逐字确认的内容。</li>
+                  <li><b>服务端形态：</b>文件路由树配合流式渲染，页面骨架与数据边界由服务端输出，客户端接管交互。</li>
+                  <li><b>样式体系：</b>XDS 组件库与 Tailwind 工具类承担界面一致性，减少旧版多套构建之间的样式分叉。</li>
+                </ul>
+                <p class="x-note"><b>注意：</b>“从头重写”指 Web 客户端与服务端渲染路径重做，不是把整个 X 后端推倒重来。</p>
+              </article>
+
+              <article class="x-card is-warm">
+                <div class="x-card-head">
+                  <span class="x-card-index">03</span>
+                  <span class="x-card-kicker">API DOMAIN</span>
+                </div>
+                <h3>x.com/i/api → api.x.com</h3>
+                <p>11 月 8 日，一个浏览器扩展项目记录了新版页面的网络请求：GraphQL 请求发往 <code>https://api.x.com/graphql/...</code>，REST 请求发往 <code>api.x.com/1.1/...</code>，都不再带旧的 <code>/i/api</code> 前缀，也不再位于与页面同源的 <code>x.com</code> 下。</p>
+                <ul class="x-list">
+                  <li><b>收益：</b>静态资源、接口和页面可以分别路由与缓存，页面域与 API 域解耦。</li>
+                  <li><b>破坏性变化：</b>旧脚本、扩展和抓包工具要跟着改；新页面里 <code>data-testid</code> 几乎清空，时间元素结构也变了。</li>
+                  <li><b>生态影响：</b>依赖旧 DOM 的外部工具直接失效，迁移需要适配期。</li>
+                </ul>
+              </article>
+
+              <article class="x-card is-green">
+                <div class="x-card-head">
+                  <span class="x-card-index">04</span>
+                  <span class="x-card-kicker">PERFORMANCE</span>
+                </div>
+                <h3>慢网个人主页首帖：22 秒 → 2.7 秒</h3>
+                <p>X 首席工程师 Yagiz Nizipli 在工程博客给出的数字：慢速网络下打开个人主页，旧版要盯着 X 标志等 22 秒以上，新版 2.7 秒能看到第一条帖子。方向是真的，但这是一个被精心限定的实验数字。</p>
+                <ul class="x-list">
+                  <li><b>减少往返：</b>旧版要等 JavaScript 才能发起数据请求，新版把首屏所需数据放进第一次 HTML 响应。</li>
+                  <li><b>不是所有场景：</b>登录首页时间线在同样慢的条件下只是从约 24.6 秒降到 14.1 秒。</li>
+                  <li><b>不是交互时间：</b>测的是“第一条帖子出现”，不是可交互时间，也不是刷下一条或点通知的耗时。</li>
+                </ul>
+              </article>
+            </div>
+
+            <div class="x-stream-grid" aria-label="新版三类访客处理方式">
+              <div class="x-stream">
+                <span>STREAM · 普通用户</span>
+                <strong>流式 HTML + 水合</strong>
+                <p>内容随数据到达逐块输出，浏览器先看到首屏，再完成水合接管交互。</p>
+              </div>
+              <div class="x-stream">
+                <span>CRAWLER · 验证爬虫</span>
+                <strong>完整 HTML，不加载水合脚本</strong>
+                <p>拿到渲染完成的整页 HTML，不为交互付出客户端脚本成本。</p>
+              </div>
+              <div class="x-stream">
+                <span>PREVIEW · 链接预览机器人</span>
+                <strong>只取头部元信息</strong>
+                <p>标题、描述与卡片图片等 head 信息，跳过正文渲染。</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="section-block" aria-labelledby="number-title">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">READ THE NUMBER · 数字口径</p>
+                <h2 id="number-title">22 秒到 2.7 秒，哪些是真收益，哪些是限定条件</h2>
+              </div>
+              <p class="section-intro">“官方测出来很快”和“你用着真难受”可以同时成立：前者是实验室里特定场景的首内容时间，后者是登录首页、地区灰度、扩展脚本、热点时段与交互响应的综合结果。</p>
+            </div>
+
+            <div class="x-metric-grid">
+              <div class="x-metric is-key">
+                <span class="x-metric-label">PROFILE · 首个帖子</span>
+                <div class="x-metric-value">~22s <i>→</i> <b>2.7s</b></div>
+                <p>官方主打的个人主页 / 单帖场景，慢 4G 条件下提升最明显。</p>
+              </div>
+              <div class="x-metric">
+                <span class="x-metric-label">HOME TIMELINE · 登录首页</span>
+                <div class="x-metric-value">~24.6s <i>→</i> <b>14.1s</b></div>
+                <p>同样慢网条件下，用户最常看的首页时间线仍要十几秒。</p>
+              </div>
+              <div class="x-metric is-cost">
+                <span class="x-metric-label">TTFB · 首字节时间</span>
+                <div class="x-metric-value">&lt;300ms <i>→</i> <b>430–560ms</b></div>
+                <p>流式 SSR 的代价：服务器要先取数据再吐 HTML，首字节反而变慢。</p>
+              </div>
+              <div class="x-metric is-cost">
+                <span class="x-metric-label">OLD JS PAYLOAD · 旧版首屏前</span>
+                <div class="x-metric-value"><b>3.0–3.6 MB</b></div>
+                <p>官方给出的旧版压缩 JavaScript 体积，新版未公布同口径对比。</p>
+              </div>
+            </div>
+
+            <div class="x-verdict-grid">
+              <article class="x-verdict is-official">
+                <span>官方确认</span>
+                <h3>测试条件与结果</h3>
+                <p>慢 4G、约 1.6 Mbps 带宽与 150 毫秒往返延迟，部分项目叠加四倍 CPU 降速；每次启动全新的无头 Chromium，清空缓存并关闭 Service Worker，每个场景重复七次取中位数。</p>
+              </article>
+              <article class="x-verdict is-observe">
+                <span>外部观察</span>
+                <h3>灰度与工具生态</h3>
+                <p>新版当时已接管全部未登录访问和搜索爬虫，登录用户按国家逐个灰度迁移，不同地区、不同时间可能仍在旧版，或处在两套客户端来回切换的阶段。</p>
+              </article>
+              <article class="x-verdict is-us">
+                <span>本站判断</span>
+                <h3>缺少真实用户数据</h3>
+                <p>官方博客没有公布真实用户的核心网页指标变化，外界目前也没有独立复现 2.7 秒的测试。实验室中位数不能直接当成所有人的日常体感。</p>
+              </article>
+            </div>
+
+            <div class="x-callout is-warm">
+              <h3>为什么“官方更快”和“你用着难受”不矛盾</h3>
+              <p>官方 2.7 秒对应的是较容易命中的个人主页或单帖场景，而登录首页时间线仍是另一回事；你所在地区可能还在灰度切换，扩展脚本、热点时段和旧缓存都会叠加影响。看到第一屏之后，点赞、回复、切换页面仍要等浏览器完成水合；旧 SPA 在已打开后的站内跳转上也有缓存优势。</p>
+              <p>把 2.7 秒当成 X Web 已全面丝滑的证据并不严谨；把它当成纯营销也不公平，因为它至少准确描述了<strong>渲染路径确实从客户端现拼变成服务端先行输出</strong>。</p>
+            </div>
+          </section>
+
+          <section class="section-block" aria-labelledby="frontend-title">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">COST SHIFT · 成本挪位</p>
+                <h2 id="frontend-title">“前端已死”是误读，成本只是挪了位置</h2>
+              </div>
+              <p class="section-intro">X 的文章说首个版本由五名工程师与 AI 编码代理合作、在不到六个月内完成，之后登录版迁移时已有二十多人参与提交。团队规模与周期是公司自述，也没有证据把速度提升归因于 AI；真正的提速来自架构调整，代理缩短的是实现时间。</p>
+            </div>
+
+            <div class="x-shift-grid">
+              <article class="x-shift">
+                <span class="x-shift-tag">TEAM · 官方自述</span>
+                <h3>五个人与 AI 代理，不到六个月</h3>
+                <p>首个版本由 <strong>5 名工程师 + AI 编码代理</strong> 完成，登录版迁移时已有 <strong>20+ 人</strong> 参与提交。代理降低的是实现成本，不改变架构决策的责任归属。</p>
+              </article>
+              <article class="x-shift">
+                <span class="x-shift-tag">BUNDLING · 纯前端修复</span>
+                <h3>启动文件从 754 降到 182</h3>
+                <p>登录入口启动文件 <strong>754 → 182</strong>，未登录入口 <strong>582 → 10</strong>；还故意延后脚本加载，避免脚本与样式表抢带宽。这些不是把页面丢给服务端就能自动解决的问题。</p>
+              </article>
+              <article class="x-shift">
+                <span class="x-shift-tag">WORK · 没有消失</span>
+                <h3>边界和时机仍要人设计</h3>
+                <p>流式渲染的边界、水合时机、样式与交互、可访问性、监控与回归测试仍要人设计。前端工作没有消失，只是从“拼页面”转向“设计首屏到达与接管的过程”。</p>
+              </article>
+            </div>
+          </section>
+
+          <section class="section-block" aria-labelledby="static-title">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">STATIC PRERENDER · 对照本站</p>
+                <h2 id="static-title">对照 phoenixlucky.github.io：为什么静态预渲染就够了</h2>
+              </div>
+              <p class="section-intro">同一个第一性原则：把用户最想看到的内容放进第一次响应。区别在于时机——X 的数据是实时、个性化、登录态的社交图谱，只能在请求到来时由服务器现取现拼；本站的内容在构建时就已经确定，可以直接预渲染成文件。</p>
+            </div>
+
+            <div class="matrix-wrap">
+              <table class="matrix">
+                <thead>
+                  <tr>
+                    <th scope="col">维度</th>
+                    <th scope="col">X Web（2026 重写）</th>
+                    <th scope="col">phoenixlucky.github.io</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>内容时机</strong><span class="sub">When content exists</span></td>
+                    <td>请求到来时实时取数，流式 SSR 逐块输出</td>
+                    <td>构建时一次性生成，直接提交静态产物到 GitHub Pages</td>
+                  </tr>
+                  <tr>
+                    <td><strong>运行时框架</strong><span class="sub">Runtime framework</span></td>
+                    <td>React 服务端与浏览器双端渲染，核心是流式 SSR + Suspense</td>
+                    <td>没有 React、Vue 之类的运行时框架，也没有 SSR 服务器</td>
+                  </tr>
+                  <tr>
+                    <td><strong>首屏内容</strong><span class="sub">First response</span></td>
+                    <td>首屏数据随第一次 HTML 响应到达，客户端随后水合</td>
+                    <td>标题、正文、目录、面包屑、相关阅读直接写进 HTML，浏览器拿到文档就有完整内容</td>
+                  </tr>
+                  <tr>
+                    <td><strong>页面组成</strong><span class="sub">Page structure</span></td>
+                    <td>文件路由树 + React 组件 + XDS / Tailwind 样式</td>
+                    <td>首页由 <code>index.html</code>、<code>css/home.css</code>、<code>js/home.js</code> 组成；文章和子页面由生成器 <code>tools/restyle_subpages.py</code> 从内容数据生成，共用 <code>css/subpage.css</code> 与 <code>js/subpage.js</code></td>
+                  </tr>
+                  <tr>
+                    <td><strong>数据来源</strong><span class="sub">Data source</span></td>
+                    <td>登录态社交图谱、时间线与个性化推荐，走 <code>api.x.com</code> 的 GraphQL / REST</td>
+                    <td>公开文章与固定内容，没有运行时业务 API；搜索索引与 <code>content.json</code> 是按需加载的静态 JSON</td>
+                  </tr>
+                  <tr>
+                    <td><strong>JavaScript 角色</strong><span class="sub">Progressive enhancement</span></td>
+                    <td>水合、接管交互、客户端路由跳转</td>
+                    <td>只负责阅读足迹、字号、深浅主题、搜索、代码复制等渐进增强；<code>localStorage</code> 保存的偏好不阻塞首屏</td>
+                  </tr>
+                  <tr>
+                    <td><strong>资源与依赖</strong><span class="sub">Assets</span></td>
+                    <td>多域名拆分静态资源、接口与页面，分别路由与缓存</td>
+                    <td>图片统一为 WebP，没有外部字体或 CDN 依赖</td>
+                  </tr>
+                  <tr>
+                    <td><strong>访客类型</strong><span class="sub">Audience</span></td>
+                    <td>普通用户、验证爬虫、链接预览机器人以及大量登录用户</td>
+                    <td>只有读者和搜索引擎爬虫，没有需要实时时间线的登录用户</td>
+                  </tr>
+                  <tr>
+                    <td><strong>优势与边界</strong><span class="sub">Trade-off</span></td>
+                    <td>首内容更快，但流式 SSR 抬高首字节与水合成本，需要服务器与灰度能力</td>
+                    <td>简单、可缓存、可审计，任何改动都能用生成器复现；文章更新要重新生成并部署，实时评论、登录个性化与复杂交互需第三方或客户端 JS 承担</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="x-callout">
+              <h3>SSR 不是免费的午餐，静态预渲染也不是过时方案</h3>
+              <p>X 的重写把渲染成本从用户设备移到服务器，换来更快的首次内容；静态预渲染把渲染成本移到构建时，连请求时服务器渲染的开销都没有。两条路都在回答同一个问题：<strong>用户最想看到的东西，能不能在第一次响应里就到达</strong>。结构由访客类型和内容时效决定，而不是由流行趋势决定。</p>
+            </div>
+          </section>
+
+          <section class="section-block" aria-labelledby="guards-title">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">GUARDRAILS · 迁移边界</p>
+                <h2 id="guards-title">真要把架构换掉，先管住三条边界</h2>
+              </div>
+              <p class="section-intro">X 的重写同时验证了收益和破坏性：接口域名、DOM 结构和扩展生态一变，外部工具就会先受影响。迁移时要保留旧系统作对照，按人群或地区用开关灰度，确保任何一步可以退回。</p>
+            </div>
+
+            <div class="x-guard-grid">
+              <article class="x-guard">
+                <span class="guard-tag">RUNTIME · 渲染边界</span>
+                <h3>分清首屏、水合与交互</h3>
+                <ul class="guard-list">
+                  <li>分别测首字节、首内容、可交互与站内跳转，不拿一个数字代替全部体验。</li>
+                  <li>实验室条件与真实用户数据分开报告；没有独立复现前，不把官方中位数当普遍结论。</li>
+                  <li>流式 SSR 会抬高首字节，需要明确服务器取数超时与降级路径。</li>
+                </ul>
+              </article>
+              <article class="x-guard">
+                <span class="guard-tag">COMPAT · 生态边界</span>
+                <h3>给接口与 DOM 变化留适配期</h3>
+                <ul class="guard-list">
+                  <li>接口迁移到新域名时，旧脚本、扩展与抓包工具要有迁移说明和过渡期。</li>
+                  <li><code>data-testid</code> 与时间元素结构变化会破坏外部工具，关键钩子尽量稳定或显式版本化。</li>
+                  <li>登录用户按国家或人群灰度，允许多套客户端并存并随时回退。</li>
+                </ul>
+              </article>
+              <article class="x-guard is-warm">
+                <span class="guard-tag">STATIC · 本站边界</span>
+                <h3>先问内容能不能构建时确定</h3>
+                <ul class="guard-list">
+                  <li>如果数据人人相同、更新频率低，优先静态预渲染，不为 SSR 而 SSR。</li>
+                  <li>实时评论、登录个性化与复杂交互交给第三方或客户端 JS，并明确页面体积。</li>
+                  <li>用生成器保证每次改动可复现，把简单的事情长期维护好。</li>
+                </ul>
+              </article>
+            </div>
+          </section>
+
+          <section class="section-block" aria-labelledby="checklist-title">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">DESIGN CHECKLIST · 决策清单</p>
+                <h2 id="checklist-title">判断自己的项目要不要上 SSR</h2>
+              </div>
+              <p class="section-intro">六个问题回答清楚，架构方向基本就稳了；回答不清，通常会在首字节、水合或灰度切换上付出代价。</p>
+            </div>
+            <div class="check-grid">
+              <article class="check-card tech-tip" tabindex="0" data-tip="普通读者、首次访问者、搜索引擎、链接预览机器人、登录老用户，各自最需要看到什么？访客结构决定首屏策略。">
+                <span class="check-no">01</span>
+                <h3>先数访客</h3>
+                <p>普通读者、首次访问者、搜索引擎、预览机器人、登录老用户，各自最需要看到什么？</p>
+              </article>
+              <article class="check-card tech-tip" tabindex="0" data-tip="数据是否人人相同、能否在构建时确定？能静态化的内容优先静态化，不要为了 SSR 而 SSR。">
+                <span class="check-no">02</span>
+                <h3>再看内容</h3>
+                <p>数据是否人人相同、能否在构建时确定？能静态化的内容优先静态化。</p>
+              </article>
+              <article class="check-card tech-tip" tabindex="0" data-tip="分别测首字节 TTFB、首内容、可交互与站内跳转；把实验室条件与真实用户数据分开报告。">
+                <span class="check-no">03</span>
+                <h3>测四段体验</h3>
+                <p>首字节、首内容、可交互与站内跳转分别测量，实验室条件与真实用户数据分开报告。</p>
+              </article>
+              <article class="check-card tech-tip" tabindex="0" data-tip="保留旧系统作对照，按人群或地区用开关灰度，确保任何一步可以退回。">
+                <span class="check-no">04</span>
+                <h3>保留旧系统对照</h3>
+                <p>按人群或地区用开关灰度，确保任何一步可以退回。</p>
+              </article>
+              <article class="check-card tech-tip" tabindex="0" data-tip="接口域名、DOM 结构和扩展生态的破坏性变化要给外部工具留出适配期。">
+                <span class="check-no">05</span>
+                <h3>留出适配期</h3>
+                <p>为接口域名、DOM 结构和扩展生态的破坏性变化留出迁移过渡时间。</p>
+              </article>
+              <article class="check-card tech-tip" tabindex="0" data-tip="团队规模与周期是公司自述，没有证据把速度提升归因于 AI；提速来自架构调整，前端边界与性能修复仍要人设计。">
+                <span class="check-no">06</span>
+                <h3>别把工具当结论</h3>
+                <p>AI 代理缩短实现时间，提速来自架构调整；前端边界与性能修复仍要人设计。</p>
+              </article>
+            </div>
+          </section>
+
+          <section class="section-block" aria-labelledby="sources-title">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">SOURCES · 参考来源</p>
+                <h2 id="sources-title">公开资料与口径说明</h2>
+              </div>
+              <p class="section-intro">事实、来源方说法与本站分析已作区分；性能数据来自来源方公开口径，未经本站独立复现。</p>
+            </div>
+            <ul class="x-sources">
+              <li><a href="https://blog.x.com/en/engineering/rebuilding-the-global-town-square-from-scratch" target="_blank" rel="noopener noreferrer">Rebuilding the global town square from scratch</a> <span>— X Engineering Blog，2026-11-04。</span></li>
+              <li><a href="https://www.theverge.com/tech/1027113/x-says-its-updated-web-app-is-way-faster" target="_blank" rel="noopener noreferrer">X says its updated web app is way faster</a> <span>— The Verge，2026-11-05。</span></li>
+              <li><a href="https://github.com/xaitax/x-account-location-device/issues/85" target="_blank" rel="noopener noreferrer">BUG: New X web app breaks all DOM hooks, header capture and post relations</a> <span>— GitHub issue #85，2026-11-08。</span></li>
+              <li><a href="https://x.com/wongmjane/status/2073141434484666724" target="_blank" rel="noopener noreferrer">Jane Manchun Wong：X 网页版重写观察</a> <span>— X，2026-07-03。</span></li>
+              <li><a href="https://core.today/blog/x-rebuilding-global-town-square-from-scratch-2026" target="_blank" rel="noopener noreferrer">광장을 처음부터 다시 짓다 — X.com은 왜 서버 세 대를 한 대로 줄이고, 22초를 2.7초로 만들었나</a> <span>— core.today，2026-11-17（对 X 原文的转述与图表整理）。</span></li>
+              <li><a href="https://phoenixlucky.github.io/" target="_blank" rel="noopener noreferrer">phoenixlucky.github.io</a> <span>— 本站点静态预渲染架构与生成器说明。</span></li>
+            </ul>
+            <p class="x-disclaimer">X 的 22 秒到 2.7 秒，是一次真实的架构收益，也是一份有条件的实验报告。对它既不必冷嘲热讽，也不必照单全收；对大多数个人站点来说，把内容在构建时写进 HTML，已经拿到了同样的第一性原则，剩下的只是把简单的事情长期维护好。</p>
+          </section>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span>ETHAN WILKINS · X WEB ARCHITECTURE</span>
+        <span class="footer-links"><a href="index.html">← 技术栈总览</a> <b>×</b> <a href="agent.html">Agent 架构</a> <b>×</b> <a href="mcp.html">MCP 架构</a> <b>×</b> <a href="python.html">Python 架构</a> <b>×</b> <a href="https://blog.x.com/en/engineering/rebuilding-the-global-town-square-from-scratch" target="_blank" rel="noopener noreferrer">X Engineering ↗</a></span>
+      </footer>
+    </div>
+  </body>
+</html>
