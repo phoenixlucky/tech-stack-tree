@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fafaf9">
+    <meta name="description" content="技术栈总览新：以 Rust + GPU 原生渲染重构桌面应用架构，移除 WebView 与前端运行时，覆盖 Rust 核心、wgpu 渲染管线、UI 运行时、平台窗口、MCP / Sidecar 边界与交付链路。">
+    <title>技术栈总览新 · Rust + GPU 原生渲染架构图谱</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="overview-new.css">
+    <link rel="icon" href="assets/stack.svg">
+    <script src="search.js" defer></script>
+    <script src="tooltips.js" defer></script>
+    <script src="version-alerts.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="brand" href="#top" aria-label="Ethan Wilkins 技术栈首页">
+          <img src="assets/stack.svg" alt="" width="34" height="34">
+          <span>Ethan Wilkins</span>
+        </a>
+        <nav class="header-nav" aria-label="页面导航">
+          <a class="header-link" href="index.html">技术栈总览</a>
+          <a class="header-link is-current" href="overview-new.html" aria-current="page">技术栈总览新</a>
+          <a class="header-link" href="agent.html">Agent 架构</a>
+          <a class="header-link" href="mcp.html">MCP 架构</a>
+          <a class="header-link" href="python.html">Python 架构</a>
+          <a class="header-link" href="x.html">X 架构</a>
+        </nav>
+        <button class="search-trigger" type="button" aria-label="搜索本页" aria-haspopup="dialog" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+          <span>搜索本页</span><kbd>Ctrl K</kbd>
+        </button>
+      </header>
+
+      <main id="top" class="overview native-overview">
+        <section class="intro" aria-labelledby="page-title">
+          <p class="eyebrow">NATIVE RENDER BLUEPRINT <span class="eyebrow-line"></span> NEW OVERVIEW</p>
+          <div class="intro-row">
+            <div class="intro-main">
+              <h1 id="page-title">Ethan Wilkins <span>技术栈总览新</span></h1>
+              <p class="intro-copy">移除 WebView、前端运行时与 IPC 桥：Rust 单一语言承载业务核心、窗口事件、布局文本和渲染调度，GPU 直接绘制每一帧。模型与数据工具退到进程边界之外，只在需要时接入。</p>
+              <div class="stack-chips" aria-label="技术栈分支">
+                <a class="stack-chip" href="#rust"><img src="assets/rust.svg" width="17" height="17" alt="">Rust</a>
+                <a class="stack-chip" href="#gpu"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg>GPU</a>
+                <a class="stack-chip" href="#ui"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>UI Runtime</a>
+                <a class="stack-chip" href="#platform"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg>Platform</a>
+                <a class="stack-chip" href="#tools"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v5m8-5v5M6 8h12v4a6 6 0 0 1-12 0V8Zm6 10v3"/></svg>MCP / Sidecar</a>
+                <a class="stack-chip" href="#crosscut"><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6ZM8 12l3 3 5-6"/></svg>Security</a>
+                <a class="stack-chip" href="#delivery"><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7v10l10 5 10-5V7ZM2 7l10 5 10-5M12 12v10M7 4.5l10 5"/></svg>Delivery</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="native-compare" aria-labelledby="compare-title">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">REBUILD · 重构对照</p>
+              <h2 id="compare-title">从 WebView 组合栈到 Rust + GPU 单进程</h2>
+            </div>
+            <p class="section-intro">界面不再运行在浏览器内核里：原来的 Vue / TypeScript / Vite 层被原生 UI 运行时替代，Tauri IPC 成为进程内调用。</p>
+          </div>
+          <div class="compare-grid">
+            <article class="compare-card is-remove tech-tip" tabindex="0" aria-label="去掉：WebView、HTML/CSS/JS、Vue 与 Vite 工具链、Tauri IPC 桥。" data-tip="去掉浏览器内核与前端工具链后，安装包不再携带 WebView 适配层，界面与业务共享同一份 Rust 内存模型。">
+              <span class="compare-badge">REMOVE · 去掉</span>
+              <h3>WebView 与前端运行时</h3>
+              <ul>
+                <li>WebView 内核与 DOM / CSS 渲染管线</li>
+                <li>Vue 3、Pinia、Vue Router 与组件库</li>
+                <li>TypeScript、Vite 与 npm 前端构建链</li>
+                <li>Tauri 命令注册与跨进程 IPC 序列化</li>
+              </ul>
+            </article>
+            <article class="compare-card is-replace tech-tip" tabindex="0" aria-label="替换：Rust 单进程、wgpu 渲染、Taffy 布局、cosmic-text 排版、winit 窗口与 AccessKit 可访问性。" data-tip="替换后的每帧路径是：事件进入 Rust → 状态更新 → 布局与文字 → 场景树 → wgpu 命令 → GPU 上屏，全程不离开同一进程。">
+              <span class="compare-badge">REPLACE · 替换</span>
+              <h3>Rust 单进程 + GPU 直绘</h3>
+              <ul>
+                <li>Rust 统一业务核心、事件循环与渲染调度</li>
+                <li>wgpu 对接 DX12 / Metal / Vulkan 后端</li>
+                <li>Taffy 约束布局 + cosmic-text / glyphon 文字</li>
+                <li>winit 窗口 + AccessKit 语义树 + 自绘控件</li>
+              </ul>
+            </article>
+            <article class="compare-card is-keep tech-tip" tabindex="0" aria-label="保留：MCP Adapter、Python 数据工具、Go CLI Sidecar、横切工程约束与交付链路。" data-tip="渲染主循环不等待外部工具；MCP、Python 与 Go 仅作为 sidecar 经 stdio 或本机端口接入，保留原有工具生态与交付纪律。">
+              <span class="compare-badge">KEEP · 保留</span>
+              <h3>进程边界外的工具生态</h3>
+              <ul>
+                <li>MCP Adapter 与 Tool Registry 契约</li>
+                <li>Python 评测与数据处理脚本</li>
+                <li>Go 本地 CLI Sidecar（按需启用）</li>
+                <li>安全、观测、测试与签名交付链路</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <section class="architecture" aria-label="Rust + GPU 原生渲染架构">
+          <div class="path-panel">
+            <div class="root-node">
+              <img src="assets/rust.svg" width="32" height="34" alt="">
+              <strong>Rust + GPU 原生渲染</strong>
+              <span class="root-version"><span class="versioned tech-tip" tabindex="0" aria-label="Rust 1.100.1 stable，原生渲染架构核心语言。" data-tip="Rust 1.100.1 stable：单一语言承载核心业务、窗口事件、布局文本和 GPU 渲染调度。" data-package="rust" data-version="1.100.1" data-package-name="Rust" data-package-url="https://blog.rust-lang.org/releases/latest/">1.100.1</span><span class="stable">Stable</span></span>
+              <span class="root-label">单进程原生桌面</span>
+              <span class="flow-caption">两条主路径</span>
+            </div>
+            <div class="flow-paths">
+              <div class="flow-path">
+                <span class="flow-path-label"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></svg> 帧渲染</span>
+                <div class="flow-ribbon" aria-label="GPU 原生渲染帧路径">
+                  <span class="flow-step flow-ui">Window Event</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step flow-core">State Update</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step flow-core">Layout &amp; Text</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step flow-core">Scene Graph</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step flow-gpu">wgpu Render Pass</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step flow-gpu">Swapchain Present</span>
+                </div>
+              </div>
+              <div class="flow-path">
+                <span class="flow-path-label"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="4" y="7" width="16" height="14" rx="3"/><path d="M12 7V3H8m1 9v4m6-4v4M1 12v4m22-4v4"/></svg> 工具调用</span>
+                <div class="flow-ribbon" aria-label="MCP 工具调用路径">
+                  <span class="flow-step flow-mcp">MCP Client</span>
+                  <span class="flow-link" aria-hidden="true">↔</span>
+                  <span class="flow-step flow-mcp">stdio / HTTP</span>
+                  <span class="flow-link" aria-hidden="true">↔</span>
+                  <span class="flow-step flow-mcp">MCP Adapter</span>
+                  <span class="flow-link" aria-hidden="true">↔</span>
+                  <span class="flow-step flow-mcp">Tool Registry</span>
+                  <span class="flow-link" aria-hidden="true">↔</span>
+                  <span class="flow-step flow-core">IPC Bridge</span>
+                  <span class="flow-link" aria-hidden="true">↔</span>
+                  <span class="flow-step flow-core">Rust Service</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="branch-connector" aria-hidden="true"><span></span><span></span><span></span></div>
+
+          <div class="branch-grid">
+            <section id="rust" class="branch branch-rust" aria-labelledby="rust-title">
+              <div class="branch-heading">
+                <img class="branch-logo" src="assets/rust.svg" width="38" height="38" alt="">
+                <div>
+                  <p class="branch-kicker">NATIVE CORE</p>
+                  <h2 id="rust-title" class="tech-tip" tabindex="0" aria-label="Rust 1.100.1 stable，原生渲染架构核心语言。" data-tip="单一系统语言：承载业务规则、任务调度、持久化与进程边界，为渲染层提供稳定状态。">Rust <span class="version-inline versioned" data-package="rust" data-version="1.100.1" data-package-name="Rust" data-package-url="https://blog.rust-lang.org/releases/latest/">1.100.1 stable</span></h2>
+                  <p class="branch-description">单一语言承载业务规则、任务调度、持久化与进程边界，为渲染层提供稳定状态与命令。</p>
+                </div>
+                <span class="branch-index">01</span>
+              </div>
+
+              <div class="module-list">
+                <section class="module">
+                  <h3 class="tech-tip" tabindex="0" aria-label="Domain / Service Layer，领域与服务层，承载核心业务规则和用例编排。" data-tip="领域与服务层：承载核心业务规则、用例编排、领域状态与视图模型。">Domain / Service Layer</h3>
+                  <p>核心业务逻辑、领域状态与视图模型</p>
+                </section>
+                <section class="module">
+                  <h3 class="tech-tip" tabindex="0" aria-label="App Runtime & Scheduling，应用运行时与调度。" data-tip="应用运行时：以 Tokio 承载异步任务，并协调事件循环、帧调度与取消边界。">App Runtime &amp; Scheduling</h3>
+                  <ul class="tag-list">
+                    <li class="tech-tip versioned" tabindex="0" aria-label="Tokio 1.54.1，Rust 异步运行时。" data-tip="Rust 异步运行时，提供任务调度、异步 I/O 和定时器。" data-package="tokio" data-version="1.54.1" data-package-name="Tokio" data-package-url="https://crates.io/crates/tokio">Tokio <span class="version-value">1.54.1</span></li>
+                    <li class="tech-tip" tabindex="0" aria-label="Task & Event Bus，任务队列与事件分发。" data-tip="把长任务、定时作业、进度事件和取消信号从窗口事件中解耦。">Task &amp; Event Bus</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Cancellation，取消与超时。" data-tip="为后台任务和工具调用提供取消令牌和超时边界，避免阻塞帧调度。">Cancellation</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Frame Scheduler，帧调度器。" data-tip="把状态变更合并到下一帧，按刷新节奏驱动重绘与动画。">Frame Scheduler</li>
+                  </ul>
+                </section>
+                <section class="module">
+                  <h3 class="tech-tip" tabindex="0" aria-label="Data & Persistence，本地数据持久化与迁移。" data-tip="数据持久化层：以嵌入式数据库、迁移脚本、文件存储与缓存隔离业务与具体引擎。">Data &amp; Persistence</h3>
+                  <ul class="tag-list">
+                    <li class="tech-tip versioned" tabindex="0" aria-label="rusqlite 0.44.0，嵌入式 SQLite 访问库。" data-tip="嵌入式 SQLite 的 Rust 绑定，用于本地关系型存储与事务。" data-package="rusqlite" data-version="0.44.0" data-package-name="rusqlite" data-package-url="https://crates.io/crates/rusqlite">rusqlite <span class="version-value">0.44.0</span></li>
+                    <li class="tech-tip" tabindex="0" aria-label="Migrations，数据库结构版本迁移。" data-tip="以可回放的迁移脚本管理 schema 演进，保证升级和回滚路径可验证。">Migrations</li>
+                    <li class="tech-tip" tabindex="0" aria-label="File Store，文件与附件存储。" data-tip="管理用户文件、缓存和附件的落盘位置、清理策略与权限。">File Store</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Cache，本地缓存与失效策略。" data-tip="缓存热数据和派生视图模型，并定义失效、容量和一致性策略。">Cache</li>
+                  </ul>
+                  <p class="module-note">数据库引擎与迁移工具按数据模型选型后再跟踪版本</p>
+                </section>
+                <section class="module">
+                  <h3 class="tech-tip" tabindex="0" aria-label="Infrastructure，基础设施依赖集合。" data-tip="基础设施依赖：为序列化、诊断和错误处理提供通用能力。">Infrastructure</h3>
+                  <ul class="tag-list">
+                    <li class="tech-tip versioned" tabindex="0" aria-label="serde 1.0.230，Rust 序列化与反序列化库。" data-tip="Rust 序列化与反序列化框架，常用于数据结构与 JSON 之间转换。" data-package="serde" data-version="1.0.230" data-package-name="serde" data-package-url="https://crates.io/crates/serde">serde <span class="version-value">1.0.230</span></li>
+                    <li class="tech-tip versioned" tabindex="0" aria-label="tracing 0.1.44，结构化诊断事件与追踪。" data-tip="结构化诊断与追踪库，用于记录事件、上下文和跨任务执行信息。" data-package="tracing" data-version="0.1.44" data-package-name="tracing" data-package-url="https://crates.io/crates/tracing">tracing <span class="version-value">0.1.44</span></li>
+                    <li class="tech-tip versioned" tabindex="0" aria-label="thiserror 2.0.21，派生自定义错误类型。" data-tip="通过 derive 宏简化库代码中的自定义错误类型定义。" data-package="thiserror" data-version="2.0.21" data-package-name="thiserror" data-package-url="https://crates.io/crates/thiserror">thiserror <span class="version-value">2.0.21</span></li>
+                    <li class="tech-tip versioned" tabindex="0" aria-label="anyhow 1.0.105，应用层错误上下文处理。" data-tip="应用层错误处理工具，便于组合错误并附加上下文信息。" data-package="anyhow" data-version="1.0.105" data-package-name="anyhow" data-package-url="https://crates.io/crates/anyhow">anyhow <span class="version-value">1.0.105</span></li>
+                  </ul>
+                </section>
+                <section class="module">
+                  <h3 class="tech-tip" tabindex="0" aria-label="Security & Secrets，权限、密钥与完整性校验。" data-tip="安全边界：收敛可调用命令、托管系统凭据，并校验输入和产物完整性。">Security &amp; Secrets</h3>
+                  <ul class="tag-list">
+                    <li class="tech-tip versioned" tabindex="0" aria-label="keyring 4.2.0，操作系统密钥链访问。" data-tip="把令牌和密钥交给系统密钥链保管，避免明文写入配置或本地文件。" data-package="keyring" data-version="4.2.0" data-package-name="keyring" data-package-url="https://crates.io/crates/keyring">keyring <span class="version-value">4.2.0</span></li>
+                    <li class="tech-tip" tabindex="0" aria-label="Command Allowlist，命令白名单。" data-tip="在窗口事件与工具调用入口校验命令与参数，默认拒绝未授权能力。">Command Allowlist</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Input Validation，边界输入校验。" data-tip="在 IPC 与 MCP 入口统一校验参数，拒绝越权路径和异常负载。">Input Validation</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Signature Check，更新包与制品签名校验。" data-tip="校验安装包、更新清单和外部制品的签名，防止被替换或篡改。">Signature Check</li>
+                  </ul>
+                </section>
+                <section class="module">
+                  <h3 class="tech-tip" tabindex="0" aria-label="Testing & Contract，测试与契约。" data-tip="测试与契约：用单元、集成、IPC 契约和渲染快照测试固定原生链路行为。">Testing &amp; Contract</h3>
+                  <ul class="tag-list">
+                    <li class="tech-tip" tabindex="0" aria-label="Unit / Integration，单元与集成测试。" data-tip="覆盖领域规则、持久化适配层与 GPU 资源生命周期。">Unit / Integration</li>
+                    <li class="tech-tip" tabindex="0" aria-label="IPC Contract Tests，IPC 契约测试。" data-tip="验证进程间调用参数、返回值与错误码在核心与 sidecar 之间保持一致。">IPC Contract Tests</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Render Snapshot Tests，渲染快照测试。" data-tip="以黄金帧和场景快照对比布局、文字与绘制结果，捕获视觉回归。">Render Snapshot Tests</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Fixtures，可复用测试数据。" data-tip="用固定数据夹具复现边界条件，减少对真实用户数据的依赖。">Fixtures</li>
+                  </ul>
+                </section>
+                <section class="module module-compact">
+                  <h3 class="tech-tip" tabindex="0" aria-label="IPC & Process Bridge，进程内命令与外部 sidecar 通道。" data-tip="进程桥：渲染层通过进程内事件直接调用核心服务，外部 sidecar 则经 stdio 或本机端口接入。">IPC &amp; Process Bridge</h3>
+                  <p>进程内命令派发与 sidecar 生命周期管理</p>
+                </section>
+              </div>
+            </section>
+
+            <section id="gpu" class="branch branch-gpu" aria-labelledby="gpu-title">
+              <div class="branch-heading">
+                <svg class="branch-logo" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#5b4bc4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg>
+                <div>
+                  <p class="branch-kicker">GPU RENDERING</p>
+                  <h2 id="gpu-title" class="tech-tip" tabindex="0" aria-label="wgpu 31.0.1 stable，Rust GPU 原生渲染抽象层。" data-tip="wgpu 31.0.1：统一封装 DX12、Metal、Vulkan 等图形后端，直接提交原生渲染命令。">wgpu <span class="version-inline versioned" data-package="wgpu" data-version="31.0.1" data-package-name="wgpu" data-package-url="https://crates.io/crates/wgpu">31.0.1 stable</span></h2>
+                  <p class="branch-description">直接向 DX12 / Metal / Vulkan 提交渲染命令，不经过 WebView、DOM 或浏览器合成器。</p>
+                </div>
+                <span class="branch-index">02</span>
+              </div>
+
+              <div class="module-list">
+                <section class="module">
+                  <h3 class="tech-tip" tabindex="0" aria-label="GPU Backends，图形 API 后端。" data-tip="按目标平台选择原生图形后端，共用同一套渲染抽象与着色器源码。">GPU Backends</h3>
+                  <ul class="tag-list">
+                    <li class="tech-tip" tabindex="0" aria-label="DirectX 12，Windows 原生图形后端。" data-tip="Windows 平台优先使用 DirectX 12，直接对接系统图形驱动。">DirectX 12</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Metal，macOS 原生图形后端。" data-tip="macOS 平台使用 Metal，共享统一内存并遵循系统合成节奏。">Metal</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Vulkan，Linux 与跨平台图形后端。" data-tip="Linux 与跨平台设备使用 Vulkan，并按设备能力探测降级。">Vulkan</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Software Fallback，软件渲染回退。" data-tip="在无可用硬件适配器或远程会话中启用受限回退路径。">Software Fallback</li>
+                  </ul>
+                </section>
+                <section class="module">
+                  <h3 class="tech-tip" tabindex="0" aria-label="Render Pipeline，渲染管线。" data-tip="渲染管线：把场景翻译为 render pass 与命令缓冲，并复用管线状态缓存。">Render Pipeline</h3>
+                  <ul class="tag-list">
+                    <li class="tech-tip" tabindex="0" aria-label="Render Graph，渲染图。" data-tip="用有向无环图描述渲染通道和资源依赖，自动排序与复用离屏目标。">Render Graph</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Render Pass，渲染通道。" data-tip="把绘制划分为多通道 pass，明确颜色与深度附件的读写关系。">Render Pass</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Command Encoder，命令编码器。" data-tip="每帧录制绘制命令、拷贝操作与屏障，减少 CPU 侧状态切换。">Command Encoder</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Pipeline Cache，管线缓存。" data-tip="缓存着色器管线布局和渲染状态，降低首次卡顿与重复编译。">Pipeline Cache</li>
+                  </ul>
+                </section>
+                <section class="module">
+                  <h3 class="tech-tip" tabindex="0" aria-label="Shaders & Batching，着色器与批处理。" data-tip="着色器与批处理：以 WGSL 编写着色器，通过实例化与合批压低 draw call。">Shaders &amp; Batching</h3>
+                  <ul class="tag-list">
+                    <li class="tech-tip" tabindex="0" aria-label="WGSL，WebGPU 着色器语言。" data-tip="使用 WGSL 编写统一着色器，并交给 naga 校验与翻译到目标后端。">WGSL</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Shader Validation，着色器校验。" data-tip="在构建和启动阶段校验着色器入口、绑定布局与类型，尽早暴露错误。">Shader Validation</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Instancing & Batching，实例化与合批。" data-tip="合并相同管线的绘制调用，用实例化绘制大量重复图元。">Instancing &amp; Batching</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Shader Hot Reload，着色器热重载。" data-tip="开发期监听着色器源码变化并重建管线，缩短视觉效果调试循环。">Shader Hot Reload</li>
+                  </ul>
+                </section>
+                <section class="module">
+                  <h3 class="tech-tip" tabindex="0" aria-label="Surfaces & Composition，呈现表面与合成。" data-tip="呈现表面：管理交换链、抗锯齿、纹理图集与色彩空间。">Surfaces &amp; Composition</h3>
+                  <ul class="tag-list">
+                    <li class="tech-tip" tabindex="0" aria-label="Swapchain，交换链。" data-tip="管理窗口表面缓冲的获取、提交与重建，处理尺寸变化和最小化。">Swapchain</li>
+                    <li class="tech-tip" tabindex="0" aria-label="MSAA / SDF，抗锯齿与距离场渲染。" data-tip="按场景选择多重采样或距离场字形，平衡边缘质量与填充成本。">MSAA / SDF</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Texture Atlas，纹理图集。" data-tip="把字形、图标和常用贴图合并到图集，减少纹理绑定切换。">Texture Atlas</li>
+                    <li class="tech-tip" tabindex="0" aria-label="HDR / sRGB，高动态范围与标准色彩空间。" data-tip="统一线性工作空间与 sRGB 输出，保证跨平台颜色一致。">HDR / sRGB</li>
+                  </ul>
+                </section>
+                <section class="module">
+                  <h3 class="tech-tip" tabindex="0" aria-label="GPU Data Transfer，GPU 数据上传与内存管理。" data-tip="GPU 数据：用类型安全的字节视图上传顶点、uniform 与实例数据。">GPU Data Transfer</h3>
+                  <ul class="tag-list">
+                    <li class="tech-tip versioned" tabindex="0" aria-label="bytemuck 1.25.2，安全字节转换库。" data-tip="把 Rust 结构体安全转换为 GPU 可读取的字节切片，避免未定义行为。" data-package="bytemuck" data-version="1.25.2" data-package-name="bytemuck" data-package-url="https://crates.io/crates/bytemuck">bytemuck <span class="version-value">1.25.2</span></li>
+                    <li class="tech-tip" tabindex="0" aria-label="Buffer Pool，缓冲池。" data-tip="按帧复用顶点、索引和 uniform 缓冲，降低分配与同步开销。">Buffer Pool</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Bind Group Layout，绑定组布局。" data-tip="显式声明管线资源绑定，便于复用与静态校验。">Bind Group Layout</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Staging Upload，暂存上传。" data-tip="通过暂存缓冲批量上传动态数据，减少小尺寸传输次数。">Staging Upload</li>
+                  </ul>
+                </section>
+                <section class="module">
+                  <h3 class="tech-tip" tabindex="0" aria-label="Frame Pacing & Profiling，帧节奏与性能剖析。" data-tip="帧性能：以帧预算、GPU 时间戳、绘制调用预算和显存预算约束每帧成本。">Frame Pacing &amp; Profiling</h3>
+                  <ul class="tag-list">
+                    <li class="tech-tip" tabindex="0" aria-label="Frame Budget，帧预算。" data-tip="按目标刷新率给事件、布局、编码与提交分配时间预算，超时告警。">Frame Budget</li>
+                    <li class="tech-tip" tabindex="0" aria-label="GPU Timestamp，GPU 时间戳。" data-tip="采集关键 pass 的 GPU 耗时，区分 CPU 编码瓶颈与 GPU 填充瓶颈。">GPU Timestamp</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Draw Call Budget，绘制调用预算。" data-tip="限制单帧 draw call 数量，推动合批和缓存命中。">Draw Call Budget</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Memory Budget，显存预算。" data-tip="统计纹理与缓冲占用，按 LRU 或可见性回收离屏资源。">Memory Budget</li>
+                  </ul>
+                </section>
+              </div>
+            </section>
+
+            <section id="ui" class="branch branch-ui" aria-labelledby="ui-title">
+              <div class="branch-heading">
+                <svg class="branch-logo" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#2c7a67" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>
+                <div>
+                  <p class="branch-kicker">NATIVE UI LAYER</p>
+                  <h2 id="ui-title" class="tech-tip" tabindex="0" aria-label="UI Runtime，原生界面运行时，负责场景、布局、文字、控件与可访问性。" data-tip="原生界面运行时：把视图模型转换为保留模式场景树，并完成布局、文字排版、命中测试与可访问性同步。">UI Runtime <span class="version-inline">Taffy · cosmic-text</span></h2>
+                  <p class="branch-description">在 Rust 内完成场景树、约束布局、文字排版与交互状态，再把绘制列表交给 GPU。</p>
+                </div>
+                <span class="branch-index">03</span>
+              </div>
+
+              <div class="module-list">
+                <section class="module">
+                  <h3 class="tech-tip" tabindex="0" aria-label="Scene & Layout，场景图与布局。" data-tip="场景与布局：保留模式场景树由视图模型派生，布局引擎计算尺寸与位置。">Scene &amp; Layout</h3>
+                  <ul class="tag-list">
+                    <li class="tech-tip" tabindex="0" aria-label="Retained Scene Graph，保留模式场景图。" data-tip="以树结构保存界面节点、样式与变换，增量更新并生成绘制列表。">Retained Scene Graph</li>
+                    <li class="tech-tip versioned" tabindex="0" aria-label="Taffy 0.17.0，Rust 布局引擎。" data-tip="Rust 实现的 Flexbox / Grid 布局引擎，为原生界面计算约束布局。" data-package="taffy" data-version="0.17.0" data-package-name="Taffy" data-package-url="https://crates.io/crates/taffy">Taffy <span class="version-value">0.17.0</span></li>
+                    <li class="tech-tip" tabindex="0" aria-label="Flex / Grid Layout，弹性与网格布局。" data-tip="用统一的约束模型表达弹性、网格与绝对定位，避免手写坐标。">Flex / Grid Layout</li>
+                    <li class="tech-tip" tabindex="0" aria-label="DPI-aware Scaling，高 DPI 缩放。" data-tip="以逻辑像素布局、物理像素光栅化，正确响应缩放比例变化。">DPI-aware Scaling</li>
+                  </ul>
+                </section>
+                <section class="module">
+                  <h3 class="tech-tip" tabindex="0" aria-label="Text & Typography，文字排版与字体。" data-tip="文字排版：字形整形、断行、字体回退与 GPU 字形图集统一处理。">Text &amp; Typography</h3>
+                  <ul class="tag-list">
+                    <li class="tech-tip versioned" tabindex="0" aria-label="cosmic-text 0.19.0，多语言文字整形与排版库。" data-tip="处理多语言文字整形、断行、字体回退与双向文本。" data-package="cosmic-text" data-version="0.19.0" data-package-name="cosmic-text" data-package-url="https://crates.io/crates/cosmic-text">cosmic-text <span class="version-value">0.19.0</span></li>
+                    <li class="tech-tip versioned" tabindex="0" aria-label="glyphon 0.12.0，wgpu 字形渲染集成。" data-tip="把 cosmic-text 的排版结果缓存为字形图集并在 wgpu 中绘制。" data-package="glyphon" data-version="0.12.0" data-package-name="glyphon" data-package-url="https://crates.io/crates/glyphon">glyphon <span class="version-value">0.12.0</span></li>
+                    <li class="tech-tip" tabindex="0" aria-label="Font Fallback，字体回退。" data-tip="按字符集与语言选择回退字体，避免缺字与跨平台字形漂移。">Font Fallback</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Glyph Atlas，字形图集。" data-tip="按需光栅化字形并缓存到图集，限制图集尺寸与重置时机。">Glyph Atlas</li>
+                  </ul>
+                </section>
+                <section class="module">
+                  <h3 class="tech-tip" tabindex="0" aria-label="Widget & State，控件与状态。" data-tip="控件与状态：以自绘控件树和视图模型驱动界面，不依赖 DOM 或组件框架。">Widget &amp; State</h3>
+                  <ul class="tag-list">
+                    <li class="tech-tip" tabindex="0" aria-label="Widget Tree，自绘控件树。" data-tip="定义按钮、列表、表格等原生控件，并直接映射到场景节点。">Widget Tree</li>
+                    <li class="tech-tip" tabindex="0" aria-label="View Model，视图模型。" data-tip="把业务状态投影为不可变视图模型，再派生场景差异。">View Model</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Focus & Shortcuts，焦点与快捷键。" data-tip="管理焦点环、快捷键作用域和命令派发，避免与输入法冲突。">Focus &amp; Shortcuts</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Animation & Transitions，动画与过渡。" data-tip="按帧推进属性动画，并遵守系统减少动态效果偏好。">Animation &amp; Transitions</li>
+                  </ul>
+                </section>
+                <section class="module">
+                  <h3 class="tech-tip" tabindex="0" aria-label="Input & Events，输入与事件。" data-tip="输入与事件：统一鼠标、触控、滚轮、键盘、输入法与拖放事件，并完成命中测试。">Input &amp; Events</h3>
+                  <ul class="tag-list">
+                    <li class="tech-tip" tabindex="0" aria-label="Pointer / Touch，指针与触控输入。" data-tip="统一鼠标、触控板与触屏坐标，处理捕获、悬停和手势。">Pointer / Touch</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Keyboard / IME，键盘与输入法。" data-tip="正确接入输入法预编辑、候选窗口与键盘焦点。">Keyboard / IME</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Hit Testing，命中测试。" data-tip="基于场景几何与裁剪区域判断事件目标，并尊重覆盖层顺序。">Hit Testing</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Drag & Drop，拖放。" data-tip="处理窗口内拖放与从系统拖入文件，并校验路径权限。">Drag &amp; Drop</li>
+                  </ul>
+                </section>
+                <section class="module">
+                  <h3 class="tech-tip" tabindex="0" aria-label="Accessibility，可访问性。" data-tip="可访问性：向平台暴露语义树、焦点与可操作角色，保证原生辅助技术可用。">Accessibility</h3>
+                  <ul class="tag-list">
+                    <li class="tech-tip versioned" tabindex="0" aria-label="AccessKit 0.25.2，跨平台可访问性适配。" data-tip="把自绘界面的语义树同步到 Windows、macOS 和 Linux 的无障碍接口。" data-package="accesskit" data-version="0.25.2" data-package-name="AccessKit" data-package-url="https://crates.io/crates/accesskit">AccessKit <span class="version-value">0.25.2</span></li>
+                    <li class="tech-tip" tabindex="0" aria-label="Keyboard Path，键盘可达路径。" data-tip="保证所有可操作项可通过键盘到达，并维持合理的 Tab 顺序。">Keyboard Path</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Focus Management，焦点管理。" data-tip="在弹窗、页面切换和异步更新后恢复焦点，避免用户迷失位置。">Focus Management</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Reduced Motion，减少动态效果。" data-tip="尊重系统减少动态效果偏好，关闭非必要动画和过渡。">Reduced Motion</li>
+                  </ul>
+                </section>
+                <section class="module">
+                  <h3 class="tech-tip" tabindex="0" aria-label="Design & Feedback，视觉规范与反馈状态。" data-tip="视觉与反馈：设计令牌统一主题，加载、空态与错误态在同一套控件中呈现。">Design &amp; Feedback</h3>
+                  <ul class="tag-list">
+                    <li class="tech-tip" tabindex="0" aria-label="Design Tokens，设计令牌。" data-tip="用令牌统一颜色、间距、圆角和字体，并支持主题切换。">Design Tokens</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Loading / Skeleton，加载与骨架屏。" data-tip="区分首次加载、刷新和局部加载，避免整页闪烁。">Loading / Skeleton</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Empty / Error State，空态与错误态。" data-tip="空态说明为什么没有内容，错误态给出可恢复的下一步操作。">Empty / Error State</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Toast / Dialog，通知与对话框。" data-tip="轻量结果用通知，需要决策的操作用模态对话框，并保证关闭路径完整。">Toast / Dialog</li>
+                  </ul>
+                </section>
+              </div>
+            </section>
+
+            <section id="platform" class="branch branch-platform" aria-labelledby="platform-title">
+              <div class="branch-heading">
+                <svg class="branch-logo" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#2f6f8f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg>
+                <div>
+                  <p class="branch-kicker">PLATFORM SHELL</p>
+                  <h2 id="platform-title" class="tech-tip" tabindex="0" aria-label="winit 0.30.13 stable，跨平台窗口与事件循环库。" data-tip="winit 0.30.13：创建原生窗口、接收输入事件并驱动应用事件循环，是平台适配的入口。">winit <span class="version-inline versioned" data-package="winit" data-version="0.30.13" data-package-name="winit" data-package-url="https://crates.io/crates/winit">0.30.13 stable</span></h2>
+                  <p class="branch-description">窗口、输入、托盘与系统能力统一由 Rust 进程接管，按平台适配但不引入浏览器运行时。</p>
+                </div>
+                <span class="branch-index">04</span>
+              </div>
+
+              <div class="module-list">
+                <section class="module">
+                  <h3 class="tech-tip" tabindex="0" aria-label="Window Lifecycle，窗口生命周期。" data-tip="窗口生命周期：创建、缩放、最小化、多窗口与托盘菜单都在同一事件循环中管理。">Window Lifecycle</h3>
+                  <ul class="tag-list">
+                    <li class="tech-tip" tabindex="0" aria-label="Multi-window，多窗口。" data-tip="在统一事件循环中管理多个原生窗口与各自的渲染表面。">Multi-window</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Tray & Menu，托盘与菜单。" data-tip="提供托盘入口、原生菜单和窗口控制，保持多窗口状态一致。">Tray &amp; Menu</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Single Instance，单实例启动。" data-tip="重复启动时激活已有窗口并转发参数，避免多份状态互相覆盖。">Single Instance</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Display Events，显示设备事件。" data-tip="响应显示器增减、DPI 与缩放变化，及时重排并重建交换链。">Display Events</li>
+                  </ul>
+                </section>
+                <section class="module">
+                  <h3 class="tech-tip" tabindex="0" aria-label="Native Dialogs & Files，原生对话框与文件。" data-tip="文件集成：使用系统原生对话框、拖放和最近文件，并把访问限制在用户选择范围。">Native Dialogs &amp; Files</h3>
+                  <ul class="tag-list">
+                    <li class="tech-tip versioned" tabindex="0" aria-label="rfd 0.18.0，原生文件对话框库。" data-tip="调用各平台原生文件打开、保存与目录选择对话框。" data-package="rfd" data-version="0.18.0" data-package-name="rfd" data-package-url="https://crates.io/crates/rfd">rfd <span class="version-value">0.18.0</span></li>
+                    <li class="tech-tip" tabindex="0" aria-label="File Drop，文件拖放。" data-tip="接收系统拖入的文件路径，并在进入业务层前做权限与类型校验。">File Drop</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Recent Files，最近文件。" data-tip="维护最近访问列表，并对已移动或删除的条目做失效处理。">Recent Files</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Sandbox Paths，路径沙箱。" data-tip="只允许访问用户显式授权的路径，阻止越界读取与写入。">Sandbox Paths</li>
+                  </ul>
+                </section>
+                <section class="module">
+                  <h3 class="tech-tip" tabindex="0" aria-label="OS Integration，操作系统能力接入。" data-tip="系统能力：通知、全局快捷键、主题与语言等都通过平台适配层暴露给核心。">OS Integration</h3>
+                  <ul class="tag-list">
+                    <li class="tech-tip" tabindex="0" aria-label="OS APIs，操作系统原生接口。" data-tip="封装通知、进程、电源与系统服务等原生能力，并按平台提供降级。">OS APIs</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Notifications，系统通知。" data-tip="在任务完成或需要用户处理时发送系统通知，并尊重免打扰设置。">Notifications</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Global Shortcuts，全局快捷键。" data-tip="按需注册系统级快捷键，冲突时给出明确提示并允许修改。">Global Shortcuts</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Theme / Locale，主题与区域设置。" data-tip="跟随系统明暗主题、语言与数字格式，并允许用户显式覆盖。">Theme / Locale</li>
+                  </ul>
+                </section>
+                <section class="module">
+                  <h3 class="tech-tip" tabindex="0" aria-label="Crash & Recovery，崩溃与恢复。" data-tip="崩溃恢复：捕获 panic 与 GPU 设备丢失，保存现场并在下次启动提供恢复路径。">Crash &amp; Recovery</h3>
+                  <ul class="tag-list">
+                    <li class="tech-tip" tabindex="0" aria-label="Panic Hook，崩溃钩子。" data-tip="统一收集 panic 位置、线程与最近事件，生成可读崩溃报告。">Panic Hook</li>
+                    <li class="tech-tip" tabindex="0" aria-label="GPU Device Lost，GPU 设备丢失恢复。" data-tip="处理驱动重置或设备丢失，重建设备与资源并在可行时恢复画面。">GPU Device Lost</li>
+                    <li class="tech-tip" tabindex="0" aria-label="State Restore，状态恢复。" data-tip="定期保存窗口布局和未提交草稿，重启后提示恢复。">State Restore</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Safe Mode，安全模式。" data-tip="连续崩溃后禁用硬件加速或第三方扩展，帮助用户回到可用状态。">Safe Mode</li>
+                  </ul>
+                </section>
+                <section class="module">
+                  <h3 class="tech-tip" tabindex="0" aria-label="Update & Rollback，更新与回滚。" data-tip="更新分发：签名更新清单控制渠道与灰度，保留可回滚的上一版本。">Update &amp; Rollback</h3>
+                  <ul class="tag-list">
+                    <li class="tech-tip" tabindex="0" aria-label="Update Manifest，更新清单。" data-tip="清单声明版本、平台产物与最低系统要求，并经过签名校验。">Update Manifest</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Channel Rollout，分渠道灰度。" data-tip="按 stable / beta 渠道和比例逐步放量，异常时暂停扩散。">Channel Rollout</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Rollback Slot，回滚槽位。" data-tip="保留上一可用版本与用户数据快照，失败时安全回退。">Rollback Slot</li>
+                  </ul>
+                </section>
+                <section class="module module-compact">
+                  <h3 class="tech-tip" tabindex="0" aria-label="Platform Matrix，平台适配矩阵。" data-tip="平台矩阵：Windows、macOS 与 Linux 独立适配图形后端和系统接口，共用同一套事件模型。">Platform Matrix</h3>
+                  <p>Windows · macOS · Linux 独立后端，共用统一事件模型</p>
+                </section>
+              </div>
+            </section>
+
+            <section id="tools" class="branch branch-tools" aria-labelledby="tools-title">
+              <div class="branch-heading">
+                <svg class="branch-logo" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#8a6420" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v5m8-5v5M6 8h12v4a6 6 0 0 1-12 0V8Zm6 10v3"/></svg>
+                <div>
+                  <p class="branch-kicker">TOOL BOUNDARY</p>
+                  <h2 id="tools-title" class="tech-tip" tabindex="0" aria-label="MCP 与 Sidecar，模型工具与外部脚本的进程边界。" data-tip="工具边界：MCP Adapter、Python 与 Go sidecar 作为独立进程接入，不阻塞原生渲染主循环。">MCP &amp; Sidecars <span class="version-inline">TypeScript · Python · Go</span></h2>
+                  <p class="branch-description">模型与数据工具留在进程边界之外，按需启动；渲染主线程不等待任何网络或脚本任务。</p>
+                </div>
+                <span class="branch-index">05</span>
+              </div>
+
+              <div class="module-list">
+                <section class="module">
+                  <h3 class="tech-tip" tabindex="0" aria-label="MCP Adapter，用官方 TypeScript SDK 实现 MCP 服务端与客户端。" data-tip="MCP Adapter：独立 sidecar，使用官方 TypeScript MCP SDK 暴露本地能力并连接外部 MCP 服务。">MCP Adapter</h3>
+                  <ul class="tag-list">
+                    <li class="tech-tip versioned" tabindex="0" aria-label="MCP Server SDK 2.5.0，构建 MCP 服务端。" data-tip="官方 MCP Server SDK，注册工具、资源与提示模板。" data-package="mcp-server" data-version="2.5.0" data-package-name="MCP Server SDK" data-package-url="https://www.npmjs.com/package/@modelcontextprotocol/server">MCP Server SDK <span class="version-value">2.5.0</span></li>
+                    <li class="tech-tip versioned" tabindex="0" aria-label="MCP Client SDK 2.5.0，连接外部 MCP 服务端。" data-tip="官方 MCP Client SDK，连接外部 MCP 服务、发现并调用工具。" data-package="mcp-client" data-version="2.5.0" data-package-name="MCP Client SDK" data-package-url="https://www.npmjs.com/package/@modelcontextprotocol/client">MCP Client SDK <span class="version-value">2.5.0</span></li>
+                    <li class="tech-tip versioned" tabindex="0" aria-label="Zod 4.6.7，TypeScript schema 校验与类型推断。" data-tip="TypeScript 优先的 schema 校验库，在工具边界校验参数并推断静态类型。" data-package="zod" data-version="4.6.7" data-package-name="Zod" data-package-url="https://www.npmjs.com/package/zod">Zod <span class="version-value">4.6.7</span></li>
+                    <li class="tech-tip" tabindex="0" aria-label="JSON-RPC 2.0，MCP 消息格式。" data-tip="MCP 使用 JSON-RPC 2.0 表达请求、响应与通知，连接初始化时协商修订版与能力。">JSON-RPC 2.0</li>
+                    <li class="tech-tip" tabindex="0" aria-label="stdio / Streamable HTTP，MCP 传输方式。" data-tip="本机 sidecar 通过 stdio 通信，远程服务使用 Streamable HTTP；旧 HTTP + SSE 仅用于兼容迁移。">stdio / Streamable HTTP</li>
+                  </ul>
+                </section>
+                <section class="module">
+                  <h3 class="tech-tip" tabindex="0" aria-label="Tool Registry & IPC，工具注册与核心调用。" data-tip="工具注册与 IPC：把核心能力收敛为稳定工具契约，并经 IPC 映射到 Rust 服务。">Tool Registry &amp; IPC</h3>
+                  <ul class="tag-list">
+                    <li class="tech-tip" tabindex="0" aria-label="Tool Contract，工具名称、描述与输入输出约定。" data-tip="为每个工具定义稳定名称、用途说明和输入输出结构，避免界面表述与模型调用脱节。">Tool Contract</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Argument Schema，工具参数 schema。" data-tip="复用 Zod schema 校验工具参数，并生成模型可见的参数说明。">Argument Schema</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Call Audit，调用审计。" data-tip="记录调用来源、参数摘要、耗时与结果状态，便于排查和权限复核。">Call Audit</li>
+                    <li class="tech-tip" tabindex="0" aria-label="IPC Client，调用 Rust 核心服务。" data-tip="封装 sidecar 到 Rust 核心服务的请求、响应、超时与错误映射。">IPC Client</li>
+                  </ul>
+                </section>
+                <section class="module">
+                  <h3 class="tech-tip" tabindex="0" aria-label="Python Data Tools，Python 评测与数据处理工具。" data-tip="Python 工具链：用 uv 固定环境，通过 Python MCP SDK 暴露评测与数据能力，结果经 IPC 回传核心。">Python Data Tools</h3>
+                  <ul class="tag-list">
+                    <li class="tech-tip versioned" tabindex="0" aria-label="Python 3.15.3 stable，数据与模型工具语言。" data-tip="数据与模型工具语言：承载评测脚本、数据处理与自动化任务。" data-package="python" data-version="3.15.3" data-package-name="Python" data-package-url="https://www.python.org/downloads/">Python <span class="version-value">3.15.3</span></li>
+                    <li class="tech-tip versioned" tabindex="0" aria-label="MCP Python SDK 2.3.0，Python MCP 服务端与客户端。" data-tip="官方 Python MCP SDK，用 Python 暴露工具与资源或连接外部 MCP 服务。" data-package="mcp-python" data-version="2.3.0" data-package-name="MCP Python SDK" data-package-url="https://pypi.org/project/mcp/">mcp <span class="version-value">2.3.0</span></li>
+                    <li class="tech-tip versioned" tabindex="0" aria-label="Pydantic 2.14.4，Python 数据校验与序列化。" data-tip="基于类型注解的数据校验与序列化库，用于定义评测样本和接口结构。" data-package="pydantic" data-version="2.14.4" data-package-name="Pydantic" data-package-url="https://pypi.org/project/pydantic/">pydantic <span class="version-value">2.14.4</span></li>
+                    <li class="tech-tip versioned" tabindex="0" aria-label="uv 0.13.14，Python 包与环境管理工具。" data-tip="快速的 Python 包解析与环境管理工具，用于创建虚拟环境和安装锁定依赖。" data-package="uv" data-version="0.13.14" data-package-name="uv" data-package-url="https://pypi.org/project/uv/">uv <span class="version-value">0.13.14</span></li>
+                    <li class="tech-tip" tabindex="0" aria-label="Batch Eval，批量模型评测。" data-tip="按固定指标批量评测模型输出，并把提示、参数和结果一起归档。">Batch Eval</li>
+                  </ul>
+                </section>
+                <section class="module">
+                  <h3 class="tech-tip" tabindex="0" aria-label="Go CLI Sidecar，按需启用的本地命令行 sidecar。" data-tip="Go sidecar：编译为单文件二进制，提供本地 CLI 与高并发工具服务，可不启用而不影响渲染主循环。">Go CLI Sidecar <span class="mini-badge">按需</span></h3>
+                  <ul class="tag-list">
+                    <li class="tech-tip versioned" tabindex="0" aria-label="Go 1.27.5 stable，本地 sidecar 与命令行工具语言。" data-tip="本地 sidecar 语言：以单文件二进制承载高并发工具服务与 CLI。" data-package="go" data-version="1.27.5" data-package-name="Go" data-package-url="https://go.dev/dl/">Go <span class="version-value">1.27.5</span></li>
+                    <li class="tech-tip versioned" tabindex="0" aria-label="Cobra 1.10.2，Go 命令行应用框架。" data-tip="Go 命令行框架，用于组织子命令、参数解析和帮助输出。" data-package="cobra" data-version="1.10.2" data-package-name="Cobra" data-package-url="https://github.com/spf13/cobra">cobra <span class="version-value">1.10.2</span></li>
+                    <li class="tech-tip" tabindex="0" aria-label="Local HTTP，仅监听本机的 HTTP 接口。" data-tip="只监听回环地址，避免把本地工具能力暴露到局域网。">Local HTTP</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Health Check，进程健康检查。" data-tip="提供就绪与存活检查，让宿主在启动和重启时判断 sidecar 是否可用。">Health Check</li>
+                    <li class="tech-tip" tabindex="0" aria-label="Graceful Shutdown，优雅关闭。" data-tip="收到退出信号后停止接收新请求，等待在途任务完成并释放资源。">Graceful Shutdown</li>
+                  </ul>
+                  <p class="optional-note">不参与渲染主循环，按项目需求启用</p>
+                </section>
+              </div>
+            </section>
+          </div>
+
+          <section id="frame" class="native-frame" aria-labelledby="frame-title">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">FRAME PIPELINE · 帧管线</p>
+                <h2 id="frame-title">一帧从输入到上屏</h2>
+              </div>
+              <p class="section-intro">渲染与业务在同一进程：事件驱动状态，状态派生场景，场景编译为 GPU 命令，再交给交换链呈现。</p>
+            </div>
+            <ol class="frame-track">
+              <li class="frame-step tech-tip" tabindex="0" aria-label="事件采集：winit 收集窗口、键盘、指针与输入法事件。" data-tip="winit 把窗口尺寸、键盘、指针、滚轮、输入法与拖放事件写入统一事件队列。">
+                <span class="frame-index">01</span>
+                <span class="frame-kicker">INPUT</span>
+                <h3>事件采集</h3>
+                <p>winit 收集窗口、指针、键盘与 IME 事件。</p>
+              </li>
+              <li class="frame-step tech-tip" tabindex="0" aria-label="状态更新：Rust 核心处理业务规则并产出视图模型。" data-tip="Rust 核心在事件循环中处理业务规则，合并状态变更并产出新的视图模型。">
+                <span class="frame-index">02</span>
+                <span class="frame-kicker">UPDATE</span>
+                <h3>状态更新</h3>
+                <p>核心处理业务规则，合并变更并派生视图模型。</p>
+              </li>
+              <li class="frame-step tech-tip" tabindex="0" aria-label="布局与排版：Taffy 计算约束布局，cosmic-text 完成文字整形。" data-tip="Taffy 计算约束布局，cosmic-text 完成字形整形与断行，glyphon 准备字形图集。">
+                <span class="frame-index">03</span>
+                <span class="frame-kicker">LAYOUT</span>
+                <h3>布局与排版</h3>
+                <p>Taffy 计算布局，cosmic-text 与 glyphon 处理文字。</p>
+              </li>
+              <li class="frame-step tech-tip" tabindex="0" aria-label="场景构建：生成保留模式场景树与绘制列表。" data-tip="由视图模型与布局结果生成保留模式场景树、裁剪区域与命中几何。">
+                <span class="frame-index">04</span>
+                <span class="frame-kicker">SCENE</span>
+                <h3>场景构建</h3>
+                <p>生成保留模式场景树、裁剪区域与绘制列表。</p>
+              </li>
+              <li class="frame-step tech-tip" tabindex="0" aria-label="命令编码：wgpu 录制 render pass 并复用管线缓存。" data-tip="wgpu 把绘制列表编码为命令缓冲，按渲染图排序 pass 并复用管线状态。">
+                <span class="frame-index">05</span>
+                <span class="frame-kicker">ENCODE</span>
+                <h3>命令编码</h3>
+                <p>wgpu 录制 render pass，绑定资源并复用管线缓存。</p>
+              </li>
+              <li class="frame-step tech-tip" tabindex="0" aria-label="GPU 提交：原生后端提交命令并执行着色器。" data-tip="DX12、Metal 或 Vulkan 后端提交命令队列，GPU 执行 WGSL 编译后的着色器。">
+                <span class="frame-index">06</span>
+                <span class="frame-kicker">SUBMIT</span>
+                <h3>GPU 提交</h3>
+                <p>原生图形后端提交队列，按帧预算执行着色器。</p>
+              </li>
+              <li class="frame-step tech-tip" tabindex="0" aria-label="上屏呈现：交换链交换缓冲并控制帧节奏。" data-tip="交换链提交画面并按 FIFO、Mailbox 或 Immediate 呈现模式控制节奏。">
+                <span class="frame-index">07</span>
+                <span class="frame-kicker">PRESENT</span>
+                <h3>上屏呈现</h3>
+                <p>Swapchain 交换缓冲，按平台呈现模式控制帧节奏。</p>
+              </li>
+              <li class="frame-step tech-tip" tabindex="0" aria-label="可访问性同步：AccessKit 更新平台语义树。" data-tip="AccessKit 把焦点、角色与内容变化同步到平台无障碍树，辅助技术可读取当前界面。">
+                <span class="frame-index">08</span>
+                <span class="frame-kicker">A11Y</span>
+                <h3>可访问性同步</h3>
+                <p>AccessKit 更新平台语义树，反映焦点与内容变化。</p>
+              </li>
+            </ol>
+          </section>
+
+          <section id="crosscut" class="crosscut" aria-labelledby="crosscut-title">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">CROSS-CUTTING · 横切关注点</p>
+                <h2 id="crosscut-title">贯穿原生渲染链路的工程约束</h2>
+              </div>
+              <p class="section-intro">这些能力不单独占据一层，却在每一帧提交、每次窗口事件和每次工具调用中持续生效。</p>
+            </div>
+            <div class="crosscut-grid">
+              <article class="crosscut-item tech-tip" tabindex="0" aria-label="安全边界：命令白名单、密钥托管、输入校验与签名校验。" data-tip="安全边界：从命令白名单到进程间调用作用域，再到更新包签名，形成端到端的信任链。">
+                <span class="crosscut-tag">SEC</span>
+                <h3>安全边界</h3>
+                <p>命令白名单、系统密钥链、输入校验与签名验证。</p>
+              </article>
+              <article class="crosscut-item tech-tip" tabindex="0" aria-label="帧与调用观测：日志、帧耗时、GPU 时间戳与跨进程追踪。" data-tip="可观测性：用 tracing 事件和 GPU 时间戳串联窗口事件、渲染帧与 MCP 工具调用。">
+                <span class="crosscut-tag">OBS</span>
+                <h3>帧与调用观测</h3>
+                <p>结构化日志、帧耗时、GPU 时间戳与跨进程调用链。</p>
+              </article>
+              <article class="crosscut-item tech-tip" tabindex="0" aria-label="配置与开关：环境分层、渲染降级与灰度。" data-tip="配置管理：区分开发、测试和生产配置，用特性开关控制渲染降级、后端选择与灰度。">
+                <span class="crosscut-tag">CFG</span>
+                <h3>配置与开关</h3>
+                <p>环境分层、运行时配置与渲染特性开关。</p>
+              </article>
+              <article class="crosscut-item tech-tip" tabindex="0" aria-label="错误与恢复：GPU 设备丢失、panic、超时重试与降级。" data-tip="错误与恢复：统一错误类型，明确设备丢失重建、panic 恢复、超时重试和可读提示。">
+                <span class="crosscut-tag">RES</span>
+                <h3>错误与恢复</h3>
+                <p>GPU 设备丢失重建、panic 恢复、超时重试与降级。</p>
+              </article>
+              <article class="crosscut-item tech-tip" tabindex="0" aria-label="帧性能与内存：帧预算、显存预算、批处理与调度。" data-tip="性能与资源：关注冷启动、帧预算、GPU 显存占用、上传带宽和后台任务调度。">
+                <span class="crosscut-tag">PERF</span>
+                <h3>帧性能与内存</h3>
+                <p>帧预算、显存预算、批处理、上传带宽与任务调度。</p>
+              </article>
+              <article class="crosscut-item tech-tip" tabindex="0" aria-label="可访问性与国际化：语义树、键盘、焦点和本地化。" data-tip="可访问性与国际化：AccessKit 语义树、键盘路径、焦点管理、降低动效与集中本地化。">
+                <span class="crosscut-tag">A11Y</span>
+                <h3>可访问性</h3>
+                <p>语义树、键盘路径、焦点管理、减少动效与国际化。</p>
+              </article>
+            </div>
+          </section>
+
+          <section id="delivery" class="delivery" aria-labelledby="delivery-title">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">DELIVERY PIPELINE · 交付链路</p>
+                <h2 id="delivery-title">从原生开发到运行观测</h2>
+              </div>
+              <p class="section-intro">架构不只描述运行时，也描述代码如何被验证、编译、打包、签名和持续观察。</p>
+            </div>
+            <ol class="pipeline-track">
+              <li class="pipeline-stage tech-tip" tabindex="0" aria-label="本地开发：cargo run、shader 热重载与本地 IPC 联调。" data-tip="本地开发：cargo run / cargo watch 驱动编译与重启，着色器热重载缩短视觉调试循环。">
+                <span class="pipeline-index">01</span>
+                <h3>本地开发</h3>
+                <p>cargo run / watch、着色器热重载与本地 IPC 联调。</p>
+              </li>
+              <li class="pipeline-stage tech-tip" tabindex="0" aria-label="质量门禁：cargo fmt、clippy、test、WGSL 校验与帧快照。" data-tip="质量门禁：格式化、clippy 静态检查、单元 / 集成测试、WGSL 校验与渲染快照测试。">
+                <span class="pipeline-index">02</span>
+                <h3>质量门禁</h3>
+                <p>cargo fmt / clippy / test、WGSL 校验与帧快照测试。</p>
+              </li>
+              <li class="pipeline-stage tech-tip" tabindex="0" aria-label="构建产物：Rust release 编译与着色器资源打包。" data-tip="构建产物：cargo build --release，裁剪符号、打包着色器与静态资源，并检查二进制体积。">
+                <span class="pipeline-index">03</span>
+                <h3>构建产物</h3>
+                <p>cargo release 编译、着色器与资源打包、体积检查。</p>
+              </li>
+              <li class="pipeline-stage tech-tip" tabindex="0" aria-label="打包与签名：平台安装包、代码签名与公证。" data-tip="打包与签名：生成各平台原生安装包，完成代码签名和必要的公证，说明 GPU 驱动要求。">
+                <span class="pipeline-index">04</span>
+                <h3>打包签名</h3>
+                <p>平台原生安装包、代码签名、公证与驱动兼容声明。</p>
+              </li>
+              <li class="pipeline-stage tech-tip" tabindex="0" aria-label="更新分发：签名清单、增量包、渠道灰度与回滚。" data-tip="更新分发：维护签名更新清单与发布渠道，按比例灰度，并保留可回滚的上一版本。">
+                <span class="pipeline-index">05</span>
+                <h3>更新分发</h3>
+                <p>签名更新清单、增量包、渠道灰度与回滚槽位。</p>
+              </li>
+              <li class="pipeline-stage tech-tip" tabindex="0" aria-label="运行观测：崩溃报告、帧耗时分布与版本分布。" data-tip="运行观测：收集崩溃报告、帧耗时分布、GPU 内存和版本分布，用数据决定灰度扩大还是回滚。">
+                <span class="pipeline-index">06</span>
+                <h3>运行观测</h3>
+                <p>崩溃报告、帧耗时分布、显存占用与版本分布。</p>
+              </li>
+            </ol>
+          </section>
+        </section>
+        <aside id="version-notice" class="version-notice" role="status" aria-live="polite" aria-atomic="true" hidden>
+          <div class="notice-heading"><span class="notice-icon" aria-hidden="true">↗</span><strong id="version-summary">正在检查版本…</strong></div>
+          <p class="notice-meta">依赖版本每日检查。悬停或聚焦技术条目可查看说明。</p>
+          <p id="version-meta" class="notice-meta"></p>
+          <ul id="version-update-list" class="version-update-list"></ul>
+        </aside>
+      </main>
+
+      <footer class="site-footer">
+        <span>ETHAN WILKINS · NATIVE STACK</span>
+        <span class="footer-links">Rust <b>×</b> GPU <b>×</b> UI Runtime <b>×</b> Platform <b>×</b> MCP <b>×</b> <a href="index.html">技术栈总览 →</a> <b>×</b> <a href="agent.html">Agent 架构 →</a> <b>×</b> <a href="mcp.html">MCP 架构 →</a> <b>×</b> <a href="python.html">Python 架构 →</a> <b>×</b> <a href="x.html">X 架构 →</a></span>
+      </footer>
+    </div>
+  </body>
+</html>

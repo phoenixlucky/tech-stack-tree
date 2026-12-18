@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fafaf9">
+    <meta name="description" content="Rust Native Desktop 3.0 目标架构图谱：GPUI 原生 UI、进程内 Typed Rust API、Rust Core、Agent Runtime、rmcp MCP Runtime、SQLite 数据与本地推理、Wasmtime / Python 隔离 Worker，以及性能目标与七阶段迁移路线。">
+    <title>Rust Native 3.0 架构图谱 · GPUI、Rust Core 与 Agent Native</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="native.css">
+    <link rel="icon" href="assets/stack.svg">
+    <script src="search.js" defer></script>
+    <script src="tooltips.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="brand" href="index.html" aria-label="Ethan Wilkins 技术栈首页">
+          <img src="assets/stack.svg" alt="" width="34" height="34">
+          <span>Ethan Wilkins</span>
+        </a>
+        <nav class="header-nav" aria-label="页面导航">
+          <a class="header-link" href="index.html">技术栈总览</a>
+          <a class="header-link" href="agent.html">Agent 架构</a>
+          <a class="header-link" href="mcp.html">MCP 架构</a>
+          <a class="header-link" href="python.html">Python 架构</a>
+          <a class="header-link" href="x.html">X 架构</a>
+          <a class="header-link is-current" href="native.html" aria-current="page">Native 3.0</a>
+        </nav>
+        <button class="search-trigger" type="button" aria-label="搜索本页" aria-haspopup="dialog" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+          <span>搜索本页</span><kbd>Ctrl K</kbd>
+        </button>
+      </header>
+
+      <main id="top">
+        <section class="intro" aria-labelledby="page-title">
+          <p class="eyebrow">NATIVE BLUEPRINT <span class="eyebrow-line"></span> 06 / 06</p>
+          <div class="intro-row">
+            <div class="intro-main">
+              <h1 id="page-title">Rust Native <span>3.0 架构图谱</span></h1>
+              <p class="intro-copy">从 Rust + Tauri + WebView 的第二重境界，走向 <strong>Rust First · GPU Native · Local First · Agent Native</strong>：GPUI 原生 UI 与核心业务同进程，通过类型安全接口协作；Web 从必需运行时变为可选外部能力。</p>
+              <p class="version-note">目标架构设计 · 未编译验证，版本在实际实施时锁定 · 性能数字为验收目标而非测试结果</p>
+            </div>
+            <div class="intro-aside">
+              <div class="version-pill"><span class="status-dot"></span> Desktop <strong>3.0</strong> <span>Target</span></div>
+              <div class="stack-chips" aria-label="Native 3.0 架构标签">
+                <span class="stack-chip chip-gpui">GPUI</span>
+                <span class="stack-chip chip-rust">Rust Core</span>
+                <span class="stack-chip chip-agent">Agent Runtime</span>
+                <span class="stack-chip chip-rmcp">rmcp</span>
+                <span class="stack-chip chip-data">SQLite</span>
+                <span class="stack-chip chip-sandbox">Wasmtime</span>
+                <span class="stack-chip chip-python">Python Worker</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="architecture" aria-label="Native 3.0 架构总览">
+          <div class="path-panel">
+            <div class="root-node">
+              <img src="assets/route.svg" width="32" height="34" alt="">
+              <strong>GPUI Application</strong>
+              <span class="root-version">Rust 3.0 · 同进程</span>
+              <span class="root-label">NATIVE DESKTOP</span>
+              <span class="flow-caption">两条调用路径</span>
+            </div>
+            <div class="flow-paths">
+              <div class="flow-path">
+                <span class="flow-path-label"><b class="n-path-tag">UI</b> 界面调用</span>
+                <div class="flow-ribbon" aria-label="GPUI 界面调用路径">
+                  <span class="flow-step flow-ui">GPUI Native UI</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step">Typed Rust Action</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step flow-core">Application Service</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step flow-core">Domain / System APIs</span>
+                </div>
+              </div>
+              <div class="flow-path">
+                <span class="flow-path-label"><b class="n-path-tag">MCP</b> 工具调用</span>
+                <div class="flow-ribbon" aria-label="Agent 与 MCP 工具调用路径">
+                  <span class="flow-step flow-ui">Agent Runtime</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step">Tool Registry + Permission Gate</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step flow-core">Native Rust Tools → Domain Services</span>
+                  <span class="flow-link" aria-hidden="true">→</span>
+                  <span class="flow-step flow-mcp">rmcp → 外部 MCP / WASM / Python Worker</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="n-evolution" aria-label="桌面架构三重境界">
+            <article class="n-era">
+              <span class="n-era-tag">1.0 · WEB SHELL</span>
+              <h3>把网站装进桌面</h3>
+              <p>Web 页面作为应用主体，桌面壳只提供窗口与少量系统能力。</p>
+            </article>
+            <article class="n-era">
+              <span class="n-era-tag">2.0 · CURRENT</span>
+              <h3>Rust 承载核心，WebView 承载界面</h3>
+              <p>Tauri + Vue + TypeScript MCP Adapter：界面与核心之间隔着 IPC 与序列化。</p>
+            </article>
+            <article class="n-era is-target">
+              <span class="n-era-tag">3.0 · TARGET</span>
+              <h3>Rust 原生桌面</h3>
+              <p>GPUI 原生 UI 与核心同进程；Web、Python、Go 退为按需外部能力。</p>
+            </article>
+          </div>
+
+          <section class="section-block" aria-labelledby="layers-title">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">LAYERED ARCHITECTURE · 目标分层</p>
+                <h2 id="layers-title">模块化单体 + 隔离 Worker，而不是本地微服务</h2>
+              </div>
+              <p class="section-intro">UI 与业务在同一个 Rust 进程内通过类型安全接口协作；只有外部 MCP、隔离插件与独立 Worker 才跨进程或走网络。</p>
+            </div>
+
+            <div class="n-arch">
+              <div class="n-layer is-ui">
+                <div class="n-layer-label">
+                  <span>NATIVE UI</span>
+                  <strong>GPU Native</strong>
+                  <em>GPUI · Metal / DirectX / wgpu</em>
+                </div>
+                <div class="n-nodes">
+                  <div class="n-node"><b>GPUI</b>Window · Layout · Text · Input</div>
+                  <div class="n-node"><b>GPUI Components</b>界面组件与交互状态</div>
+                  <div class="n-node"><b>Design System</b>主题、排版与视觉规范</div>
+                  <div class="n-node"><b>Accessibility</b>焦点、键盘路径与语义</div>
+                </div>
+              </div>
+
+              <div class="n-arch-arrow" aria-hidden="true">↕ 同进程 · 无 Tauri IPC / JSON 序列化</div>
+
+              <div class="n-layer is-core">
+                <div class="n-layer-label">
+                  <span>CORE</span>
+                  <strong>Rust Core</strong>
+                  <em>Application Runtime + Domain</em>
+                </div>
+                <div class="n-nodes">
+                  <div class="n-node is-core"><b>Application Runtime</b>App State · Actions · Events · Task Supervisor</div>
+                  <div class="n-node is-core"><b>Typed Rust API</b>Tokio · Async Channels · Serde</div>
+                  <div class="n-node is-core"><b>Domain Core</b>业务规则 · Services · Use Cases</div>
+                  <div class="n-node is-core"><b>System APIs</b>Repositories · 平台能力 · 文件与窗口</div>
+                </div>
+              </div>
+
+              <div class="n-arch-arrow" aria-hidden="true">↕ 类型化调用 · 事件 / Channel</div>
+
+              <div class="n-layer is-agent">
+                <div class="n-layer-label">
+                  <span>RUNTIMES</span>
+                  <strong>Agent · MCP · Data</strong>
+                  <em>本机智能与数据能力</em>
+                </div>
+                <div class="n-nodes is-three">
+                  <div class="n-node is-agent"><b>Agent Runtime</b>Agent Loop · Model Gateway · Context Engine · Session / Memory · Tool Executor</div>
+                  <div class="n-node is-agent"><b>MCP Runtime · rmcp</b>Client / Server · Tool Registry · Resources / Prompts · Code Mode · Capability Policy</div>
+                  <div class="n-node is-agent"><b>Data &amp; Inference</b>SQLite / SQLx · Tantivy 全文检索 · 向量检索 · Candle / llama.cpp / ONNX Runtime</div>
+                </div>
+              </div>
+
+              <div class="n-arch-arrow" aria-hidden="true">↕ 仅外部或隔离任务跨边界</div>
+
+              <div class="n-layer is-ext">
+                <div class="n-layer-label">
+                  <span>EXTENSION</span>
+                  <strong>隔离执行层</strong>
+                  <em>Worker · Sandbox</em>
+                </div>
+                <div class="n-nodes">
+                  <div class="n-node is-ext"><b>Rust Native Worker</b>本机任务与故障隔离</div>
+                  <div class="n-node is-ext"><b>WASM Sandbox</b>Wasmtime · WASI · 第三方插件</div>
+                  <div class="n-node is-ext"><b>Python Worker</b>AI 实验 · 评测 · 数据科学</div>
+                  <div class="n-node is-ext"><b>Go（按需）</b>成熟独立工具或网络服务</div>
+                </div>
+              </div>
+
+              <div class="n-arch-base">
+                <div class="n-base"><b>CROSS-CUTTING</b>Security · Permission · Keyring · Observability · Recovery · A11y</div>
+                <div class="n-base"><b>DELIVERY</b>Cargo Workspace · cargo-packager · CI/CD · Code Signing · Signed Updates</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="section-block" aria-labelledby="replace-title">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">2.0 → 3.0 · 替换关系</p>
+                <h2 id="replace-title">不是语言统一，而是消除不必要的跨边界</h2>
+              </div>
+              <p class="section-intro">最大变化是 UI 与核心业务在同一个 Rust 进程内通过类型安全接口协作，避免不必要的跨语言调用、JSON 序列化与 IPC。</p>
+            </div>
+            <div class="n-table-wrap">
+              <table class="n-table">
+                <thead>
+                  <tr>
+                    <th scope="col">类别</th>
+                    <th scope="col">原有架构 2.0</th>
+                    <th scope="col">原生架构 3.0</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>外壳</td><td>Tauri</td><td>GPUI Application</td></tr>
+                  <tr><td>渲染</td><td>WebView</td><td>GPU Native Renderer（Metal / DirectX / wgpu）</td></tr>
+                  <tr><td>界面</td><td>Vue 3 组件</td><td>GPUI Components + Design System</td></tr>
+                  <tr><td>语言</td><td>TypeScript 承担 Adapter 与界面胶水</td><td>Rust 覆盖 UI、业务、Agent、MCP 与系统访问</td></tr>
+                  <tr><td>文档与样式</td><td>HTML / DOM + CSS / Tailwind</td><td>Element Tree + Rust Style API</td></tr>
+                  <tr><td>状态与导航</td><td>Pinia + Vue Router</td><td>Entity / App State + Navigation State</td></tr>
+                  <tr><td>调用通道</td><td>Tauri IPC + Tauri Event</td><td>Typed Rust API + Rust Event / Channel</td></tr>
+                  <tr><td>构建</td><td>Vite + Tauri Bundler</td><td>Cargo + cargo-packager</td></tr>
+                  <tr><td>MCP</td><td>MCP TypeScript SDK</td><td>官方 Rust SDK rmcp（Client / Server · stdio / Streamable HTTP）</td></tr>
+                  <tr><td>数据校验</td><td>Zod</td><td>Serde + Schemars</td></tr>
+                  <tr><td>外部语言</td><td>Go Sidecar · Python AI 服务</td><td>按需保留：Python Worker、Go 独立工具、Rust Worker</td></tr>
+                  <tr><td>Node.js</td><td>前端工具链与构建依赖</td><td>不再作为核心运行时依赖</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="section-block" aria-labelledby="branches-title">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">SEVEN BRANCHES · 七大核心技术分支</p>
+                <h2 id="branches-title">新版技术栈的七个分支</h2>
+              </div>
+              <p class="section-intro">每个分支有清晰边界，但初期不必全部拆成独立 crate；先按逻辑模块划分，再按需要物理拆分。</p>
+            </div>
+            <div class="n-branch-grid">
+              <article class="n-branch is-ui">
+                <div class="n-branch-head"><span class="n-branch-index">01</span><span class="n-branch-kicker">GPU UI</span></div>
+                <h3>GPU Native UI</h3>
+                <p>原生界面与渲染</p>
+                <div class="n-tags"><span>GPUI</span><span>Platform Backend</span><span>GPU Renderer</span><span>Text Shaping</span><span>Design System</span><span>Accessibility</span></div>
+              </article>
+              <article class="n-branch is-core">
+                <div class="n-branch-head"><span class="n-branch-index">02</span><span class="n-branch-kicker">CORE</span></div>
+                <h3>Rust Core</h3>
+                <p>核心业务与应用运行时</p>
+                <div class="n-tags"><span>Tokio</span><span>Serde</span><span>Tracing</span><span>Thiserror</span><span>Domain / Service</span><span>Task Supervisor</span></div>
+              </article>
+              <article class="n-branch is-agent">
+                <div class="n-branch-head"><span class="n-branch-index">03</span><span class="n-branch-kicker">AGENT</span></div>
+                <h3>Agent Runtime</h3>
+                <p>智能体原生架构</p>
+                <div class="n-tags"><span>Model Gateway</span><span>Agent Loop</span><span>Context Engine</span><span>Session</span><span>Memory</span><span>Tool Executor</span></div>
+              </article>
+              <article class="n-branch is-mcp">
+                <div class="n-branch-head"><span class="n-branch-index">04</span><span class="n-branch-kicker">MCP</span></div>
+                <h3>MCP Runtime</h3>
+                <p>模型上下文协议</p>
+                <div class="n-tags"><span>rmcp</span><span>Client / Server</span><span>Tool Registry</span><span>JSON-RPC</span><span>Code Mode</span><span>Capability Policy</span></div>
+              </article>
+              <article class="n-branch is-data">
+                <div class="n-branch-head"><span class="n-branch-index">05</span><span class="n-branch-kicker">DATA &amp; AI</span></div>
+                <h3>Data &amp; AI</h3>
+                <p>数据与模型推理</p>
+                <div class="n-tags"><span>SQLite</span><span>SQLx</span><span>Tantivy</span><span>Vector Search</span><span>Candle</span><span>ONNX Runtime</span></div>
+              </article>
+              <article class="n-branch is-ext">
+                <div class="n-branch-head"><span class="n-branch-index">06</span><span class="n-branch-kicker">EXTENSION</span></div>
+                <h3>Extension Runtime</h3>
+                <p>扩展与隔离执行</p>
+                <div class="n-tags"><span>Wasmtime</span><span>WASI</span><span>Rust Worker</span><span>Python Worker</span><span>Process Supervisor</span><span>Sandbox</span></div>
+              </article>
+              <article class="n-branch is-delivery">
+                <div class="n-branch-head"><span class="n-branch-index">07</span><span class="n-branch-kicker">DELIVERY</span></div>
+                <h3>Delivery &amp; Security</h3>
+                <p>工程化与安全交付</p>
+                <div class="n-tags"><span>Cargo Workspace</span><span>cargo-packager</span><span>Keyring</span><span>CI/CD</span><span>Code Signing</span><span>Signed Updates</span></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="section-block" aria-labelledby="gui-title">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">GUI SELECTION · GPU 原生 UI 选型</p>
+                <h2 id="gui-title">GPUI 为主，Iced / egui 作备选</h2>
+              </div>
+              <p class="section-intro">已有 Agent、MCP、Python 与工具调用体系，更适合从 GPUI 开始，而不是直接从 wgpu 自研整套 GUI；不建议主程序同时维护多套 GUI 框架。</p>
+            </div>
+            <div class="n-table-wrap">
+              <table class="n-table">
+                <thead>
+                  <tr>
+                    <th scope="col">框架</th>
+                    <th scope="col">技术路线</th>
+                    <th scope="col">适用方向</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>GPUI ★</td><td>GPU 原生 UI（Zed 所用框架）</td><td>AI 工作台、代码编辑器、多面板布局、知识库、高密度信息交互</td></tr>
+                  <tr><td>Iced</td><td>声明式 UI + wgpu</td><td>通用桌面应用，作为主选备选</td></tr>
+                  <tr><td>egui</td><td>Immediate Mode</td><td>工程工具、可视化、调试面板</td></tr>
+                  <tr><td>Slint</td><td>声明式原生 UI</td><td>商业 GUI、嵌入式界面</td></tr>
+                  <tr><td>winit + wgpu</td><td>底层窗口与图形 API</td><td>自研渲染引擎时才直接使用</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="n-callout is-warm">
+              <p><b>风险控制：</b>GPUI 仍处于 1.0 之前的发展阶段。锁定依赖版本、把 UI 层隔离在稳定接口之后，控制未来 API 变动带来的迁移成本；Iced、egui 可作为备选，但不要在主程序中并行维护三套。</p>
+            </div>
+          </section>
+
+          <section class="section-block" aria-labelledby="ipc-title">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">IPC &amp; MCP · 调用链重构</p>
+                <h2 id="ipc-title">内置工具直连 Rust Service，外部生态才走协议</h2>
+              </div>
+              <p class="section-intro">MCP 使用官方 Rust SDK rmcp，已提供 Client、Server 以及 stdio、Streamable HTTP 等传输能力；保留第三方 MCP 生态兼容性。</p>
+            </div>
+            <div class="n-chain-grid">
+              <article class="n-chain is-old">
+                <div class="n-chain-head"><span class="n-chain-tag">2.0 · 旧链路</span><strong>界面调用与 MCP 工具调用</strong></div>
+                <ul class="n-chain-flow">
+                  <li>Vue UI</li>
+                  <li class="sep">→</li>
+                  <li>Tauri JS API</li>
+                  <li class="sep">→</li>
+                  <li>IPC / Serialization</li>
+                  <li class="sep">→</li>
+                  <li>Rust Command Handler</li>
+                  <li class="sep">→</li>
+                  <li>Domain Service</li>
+                  <li class="sep">→</li>
+                  <li>System APIs</li>
+                </ul>
+                <ul class="n-chain-flow" style="margin-top:6px">
+                  <li>MCP Client</li>
+                  <li class="sep">→</li>
+                  <li>stdio / HTTP</li>
+                  <li class="sep">→</li>
+                  <li>TS MCP Adapter</li>
+                  <li class="sep">→</li>
+                  <li>IPC Bridge</li>
+                  <li class="sep">→</li>
+                  <li>Domain Service</li>
+                </ul>
+                <p>每次界面调用和内置工具执行都要跨语言、序列化或跨进程。</p>
+              </article>
+              <article class="n-chain is-new">
+                <div class="n-chain-head"><span class="n-chain-tag">3.0 · 新链路</span><strong>同进程调用，边界只留给外部</strong></div>
+                <ul class="n-chain-flow">
+                  <li class="is-key">GPUI Native UI</li>
+                  <li class="sep">→</li>
+                  <li>Typed Rust Action</li>
+                  <li class="sep">→</li>
+                  <li>Application Service</li>
+                  <li class="sep">→</li>
+                  <li>Domain / System APIs</li>
+                </ul>
+                <ul class="n-chain-flow" style="margin-top:6px">
+                  <li class="is-key">Agent Runtime</li>
+                  <li class="sep">→</li>
+                  <li>Tool Registry + Permission Gate</li>
+                  <li class="sep">→</li>
+                  <li>Native Rust Tools</li>
+                  <li class="sep">→</li>
+                  <li>Domain Services</li>
+                </ul>
+                <ul class="n-chain-flow" style="margin-top:6px">
+                  <li class="is-ext">rmcp MCP Client</li>
+                  <li class="sep">→</li>
+                  <li class="is-ext">stdio / Streamable HTTP</li>
+                  <li class="sep">→</li>
+                  <li class="is-ext">外部 MCP Server</li>
+                  <li class="sep">/</li>
+                  <li class="is-ext">WASM / Python Worker</li>
+                </ul>
+                <p>内置工具直接调用 Rust Service；只有外部 MCP 服务、隔离插件与独立 Worker 需要协议或进程边界。</p>
+              </article>
+            </div>
+          </section>
+
+          <section class="section-block" aria-labelledby="layout-title">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">WORKSPACE · 目录结构</p>
+                <h2 id="layout-title">Cargo Workspace + 模块化单体 + 隔离 Worker</h2>
+              </div>
+              <p class="section-intro">以下是建议的逻辑模块边界；初期不必全部拆成独立 crate，按编译边界和团队维护成本逐步拆。</p>
+            </div>
+            <pre class="n-tree" aria-label="ethan-desktop 建议目录结构"><span class="d">ethan-desktop/</span>
+├── Cargo.toml
+├── Cargo.lock
+├── rust-toolchain.toml
+│
+├── <span class="d">apps/</span>
+│   ├── desktop/             <span class="c"># GPUI 应用入口</span>
+│   └── cli/                 <span class="c"># 命令行入口</span>
+│
+├── <span class="d">crates/</span>
+│   ├── ui/                  <span class="c"># 原生 UI 组件</span>
+│   ├── design-system/       <span class="c"># 主题与设计规范</span>
+│   ├── application/         <span class="c"># 应用服务与状态</span>
+│   ├── domain/              <span class="c"># 纯业务逻辑</span>
+│   ├── platform/            <span class="c"># 操作系统能力</span>
+│   │
+│   ├── agent/               <span class="c"># Agent 运行时</span>
+│   ├── model-gateway/       <span class="c"># 模型供应商适配</span>
+│   ├── context/             <span class="c"># 上下文管理</span>
+│   ├── memory/              <span class="c"># 智能体记忆</span>
+│   ├── tools/               <span class="c"># 原生工具注册</span>
+│   ├── mcp/                 <span class="c"># rmcp Client / Server</span>
+│   │
+│   ├── storage/             <span class="c"># SQLite / SQLx</span>
+│   ├── search/              <span class="c"># 全文及向量检索</span>
+│   ├── inference/           <span class="c"># 可选本地推理</span>
+│   ├── workspace/           <span class="c"># 文件与工作空间</span>
+│   │
+│   ├── runtime/             <span class="c"># 任务调度</span>
+│   ├── sandbox/             <span class="c"># 隔离执行</span>
+│   ├── extensions/          <span class="c"># 插件管理</span>
+│   ├── security/            <span class="c"># 权限与密钥</span>
+│   ├── telemetry/           <span class="c"># 日志与诊断</span>
+│   └── updater/             <span class="c"># 签名更新</span>
+│
+├── <span class="d">workers/</span>
+│   ├── python/              <span class="c"># AI / 数据处理</span>
+│   └── native/              <span class="c"># 隔离本机任务</span>
+│
+├── assets/
+├── migrations/
+├── tests/
+├── benchmarks/
+├── packaging/
+├── docs/
+└── .github/workflows/</pre>
+          </section>
+
+          <section class="section-block" aria-labelledby="languages-title">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">BOUNDARIES · 语言与进程</p>
+                <h2 id="languages-title">Rust First 不等于 Rust Only</h2>
+              </div>
+              <p class="section-intro">能在 Rust 进程内安全完成的工作优先在 Rust 内完成；需要独立生命周期、故障隔离或专用语言生态的工作，才交给外部进程。</p>
+            </div>
+            <div class="n-table-wrap">
+              <table class="n-table">
+                <thead>
+                  <tr>
+                    <th scope="col">语言 / 运行时</th>
+                    <th scope="col">新架构定位</th>
+                    <th scope="col">边界规则</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Rust</td><td>桌面 UI、业务、Agent、MCP、系统访问</td><td>默认落点：能同进程且可安全完成的工作优先放这里</td></tr>
+                  <tr><td>Python</td><td>AI 实验、模型评测、数据科学、专用推理</td><td>作为 Worker 运行，独立生命周期与故障隔离</td></tr>
+                  <tr><td>Go</td><td>已成熟的独立工具或网络服务</td><td>按需保留，不为了统一语言重写稳定组件</td></tr>
+                  <tr><td>WASM</td><td>受限权限的第三方插件</td><td>必须配置宿主权限、资源限制与执行超时，不能只凭 Wasmtime 就认为安全隔离完成</td></tr>
+                  <tr><td>TypeScript</td><td>外部生态兼容、Web 服务、非核心依赖</td><td>不再作为桌面核心运行时依赖</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="section-block" aria-labelledby="perf-title">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">PERFORMANCE · 验收目标</p>
+                <h2 id="perf-title">初始性能目标，不是实测结果</h2>
+              </div>
+              <p class="section-intro">原生 GPU 渲染并不自动意味着低内存、低功耗和高帧率；需要在 Windows、macOS、Linux 上分别建立基准。</p>
+            </div>
+            <div class="n-metric-grid">
+              <div class="n-metric is-target">
+                <span class="n-metric-label">COLD START · 冷启动</span>
+                <div class="n-metric-value">≤ 500 ms</div>
+                <p>不含模型加载。</p>
+              </div>
+              <div class="n-metric is-target">
+                <span class="n-metric-label">IDLE MEMORY · 空闲内存</span>
+                <div class="n-metric-value">≤ 100 MB</div>
+                <p>核心进程目标。</p>
+              </div>
+              <div class="n-metric is-target">
+                <span class="n-metric-label">REFRESH · 交互刷新率</span>
+                <div class="n-metric-value">60–120 FPS</div>
+                <p>取决于硬件与屏幕。</p>
+              </div>
+              <div class="n-metric">
+                <span class="n-metric-label">FRAME BUDGET · 120 FPS</span>
+                <div class="n-metric-value">8.33 ms</div>
+                <p>CPU 与 GPU 流水线预算。</p>
+              </div>
+              <div class="n-metric">
+                <span class="n-metric-label">INSTALLER · 核心安装包</span>
+                <div class="n-metric-value">≤ 30 MB</div>
+                <p>不含模型及 Python 环境。</p>
+              </div>
+              <div class="n-metric">
+                <span class="n-metric-label">WEBVIEW · 核心数量</span>
+                <div class="n-metric-value">0</div>
+                <p>原生 GPU 渲染，无 WebView。</p>
+              </div>
+            </div>
+            <div class="n-callout">
+              <p><b>工程手段：</b>按需重绘、列表虚拟化、异步任务取消、流式 Token 合并刷新、GPU 资源复用，并分别统计 CPU 与 GPU 内存。这些是建议目标与手段，必须实测验证。</p>
+            </div>
+          </section>
+
+          <section class="section-block" aria-labelledby="phases-title">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">ROADMAP · 重构实施顺序</p>
+                <h2 id="phases-title">七阶段渐进迁移，不一次性推倒重来</h2>
+              </div>
+              <p class="section-intro">先验证 GPUI 的原生能力，再迁移 Domain 与界面，最后收缩外部 Sidecar 并完成性能与交付闭环。</p>
+            </div>
+            <div class="n-phase-grid">
+              <article class="n-phase">
+                <span>PHASE 01</span>
+                <h3>GPUI 原生窗口</h3>
+                <p>验证中文输入、字体、多窗口及跨平台能力。</p>
+              </article>
+              <article class="n-phase">
+                <span>PHASE 02</span>
+                <h3>提取 Rust Domain</h3>
+                <p>将 Tauri Command 与业务解耦，形成稳定服务边界。</p>
+              </article>
+              <article class="n-phase">
+                <span>PHASE 03</span>
+                <h3>Vue 迁移到 GPUI</h3>
+                <p>逐页替换界面，最终移除核心 WebView。</p>
+              </article>
+              <article class="n-phase">
+                <span>PHASE 04</span>
+                <h3>rmcp 替换 TS Adapter</h3>
+                <p>使用 rmcp 实现 Client / Server 与标准传输。</p>
+              </article>
+              <article class="n-phase">
+                <span>PHASE 05</span>
+                <h3>整合 Agent Runtime</h3>
+                <p>串起模型网关、上下文、会话记忆与工具执行。</p>
+              </article>
+              <article class="n-phase">
+                <span>PHASE 06</span>
+                <h3>精简 Go / Python Sidecar</h3>
+                <p>按需保留独立 Worker，建立隔离扩展机制。</p>
+              </article>
+              <article class="n-phase">
+                <span>PHASE 07</span>
+                <h3>性能与交付闭环</h3>
+                <p>基准测试、安装包、签名、更新与跨平台验证。</p>
+              </article>
+            </div>
+          </section>
+
+          <section class="section-block" aria-labelledby="checklist-title">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">DESIGN CHECKLIST · 落地清单</p>
+                <h2 id="checklist-title">动手前先回答六个边界问题</h2>
+              </div>
+              <p class="section-intro">这份 3.0 目前是目标架构设计，不是已编译验证的实现；版本号与性能指标都要在实际实施时统一验证并锁定。</p>
+            </div>
+            <div class="n-check-grid">
+              <article class="n-check tech-tip" tabindex="0" data-tip="能在 Rust 进程内安全完成的工作优先留在 Rust 内；避免为形式统一引入不必要的跨语言与跨进程。">
+                <span class="n-check-no">01</span>
+                <h3>同进程是否优先</h3>
+                <p>能安全留在 Rust 进程内的工作，不要绕 IPC 或序列化。</p>
+              </article>
+              <article class="n-check tech-tip" tabindex="0" data-tip="GPUI 仍在 1.0 之前，需要锁定依赖版本、隔离 UI 层，控制其未来 API 变动带来的迁移成本。">
+                <span class="n-check-no">02</span>
+                <h3>UI 层是否隔离</h3>
+                <p>锁定 GPUI 依赖版本，把 UI 层藏在稳定接口之后。</p>
+              </article>
+              <article class="n-check tech-tip" tabindex="0" data-tip="Rust First 不等于 Rust Only：外部 MCP 生态、Python AI 实验与成熟 Go 工具可以按需保留为独立 Worker。">
+                <span class="n-check-no">03</span>
+                <h3>外部边界是否保留</h3>
+                <p>外部 MCP、Python AI、成熟 Go 工具按需保留，不为统一而重写。</p>
+              </article>
+              <article class="n-check tech-tip" tabindex="0" data-tip="WASM 插件必须配置明确的宿主权限、资源限制和执行超时，不能仅凭 Wasmtime 就认为完成安全隔离。">
+                <span class="n-check-no">04</span>
+                <h3>沙箱是否有约束</h3>
+                <p>WASM 插件必须有权限、资源上限与超时，不只靠 Wasmtime。</p>
+              </article>
+              <article class="n-check tech-tip" tabindex="0" data-tip="性能数字是初始验收目标，不是实测结果；原生 GPU 不自动带来低内存、低功耗和高帧率，需要在三平台分别基准测试。">
+                <span class="n-check-no">05</span>
+                <h3>性能是否实测</h3>
+                <p>目标数字不等于结果，按 Windows / macOS / Linux 分别建基准。</p>
+              </article>
+              <article class="n-check tech-tip" tabindex="0" data-tip="按 Phase 01–07 渐进迁移，先验证 GPUI 原生能力，再迁移 Domain 与界面，并保留旧架构回退路径。">
+                <span class="n-check-no">06</span>
+                <h3>迁移是否渐进</h3>
+                <p>先验证再替换，分阶段推进并保留 2.0 回退路径。</p>
+              </article>
+            </div>
+          </section>
+
+          <section class="section-block" aria-labelledby="sources-title">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">SOURCES · 参考来源</p>
+                <h2 id="sources-title">框架与协议入口</h2>
+              </div>
+              <p class="section-intro">本页把目标架构整理为图谱；未直接修改应用代码，也未编译测试上述技术组合，版本号应在实际实施时统一验证并锁定。</p>
+            </div>
+            <ul class="n-sources">
+              <li><a href="https://github.com/zed-industries/gpui" target="_blank" rel="noopener noreferrer">Zed Industries · GPUI</a> <span>— GPU 原生 UI 框架。</span></li>
+              <li><a href="https://github.com/modelcontextprotocol/rust-sdk" target="_blank" rel="noopener noreferrer">MCP Rust SDK · rmcp</a> <span>— Client / Server，stdio 与 Streamable HTTP 传输。</span></li>
+              <li><a href="https://github.com/iced-rs/iced" target="_blank" rel="noopener noreferrer">Iced</a> <span>— 声明式 UI + wgpu，备选方案。</span></li>
+              <li><a href="https://github.com/emilk/egui" target="_blank" rel="noopener noreferrer">egui</a> <span>— Immediate Mode，工程工具与可视化备选。</span></li>
+              <li><a href="https://slint.dev/" target="_blank" rel="noopener noreferrer">Slint</a> <span>— 声明式原生 UI，商业与嵌入式方向。</span></li>
+              <li><a href="https://docs.rs/" target="_blank" rel="noopener noreferrer">docs.rs</a> <span>— Rust crate 版本与 API 文档入口。</span></li>
+            </ul>
+          </section>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span>ETHAN WILKINS · RUST NATIVE 3.0</span>
+        <span class="footer-links"><a href="index.html">← 技术栈总览（2.0）</a> <b>×</b> <a href="agent.html">Agent 架构</a> <b>×</b> <a href="mcp.html">MCP 架构</a> <b>×</b> <a href="python.html">Python 架构</a> <b>×</b> <a href="x.html">X 架构</a></span>
+      </footer>
+    </div>
+  </body>
+</html>

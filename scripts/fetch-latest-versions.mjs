@@ -22,6 +22,16 @@ const packageSources = {
   pydantic: { type: "pypi", name: "pydantic" },
   uv: { type: "pypi", name: "uv" },
   ruff: { type: "pypi", name: "ruff" },
+  wgpu: { type: "crate", name: "wgpu" },
+  winit: { type: "crate", name: "winit" },
+  "cosmic-text": { type: "crate", name: "cosmic-text" },
+  taffy: { type: "crate", name: "taffy" },
+  accesskit: { type: "crate", name: "accesskit" },
+  glyphon: { type: "crate", name: "glyphon" },
+  bytemuck: { type: "crate", name: "bytemuck" },
+  rfd: { type: "crate", name: "rfd" },
+  keyring: { type: "crate", name: "keyring" },
+  rusqlite: { type: "crate", name: "rusqlite" },
 };
 
 async function readJson(url, headers = {}) {
@@ -91,7 +101,9 @@ const [rust, packageVersions] = await Promise.all([
 ]);
 const versions = Object.fromEntries([["rust", rust], ...packageVersions]);
 const { readFile, writeFile } = await import("node:fs/promises");
-const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const html = (await Promise.all(
+  ["../index.html", "../overview-new.html"].map((page) => readFile(new URL(page, import.meta.url), "utf8")),
+)).join("\n");
 const baseline = Object.fromEntries([...html.matchAll(/data-package="([^"]+)"[^>]*data-version="([^"]+)"/g)].map((match) => [match[1], match[2]]));
 
 const releaseSources = {
@@ -119,6 +131,16 @@ const releaseSources = {
   pydantic: { repo: "pydantic/pydantic", tag: (version) => `v${version}`, compareTag: (version) => `v${version}` },
   uv: { repo: "astral-sh/uv", tag: (version) => version, compareTag: (version) => version },
   ruff: { repo: "astral-sh/ruff", tag: (version) => version, compareTag: (version) => version },
+  wgpu: { repo: "gfx-rs/wgpu" },
+  winit: { repo: "rust-windowing/winit" },
+  "cosmic-text": { repo: "pop-os/cosmic-text" },
+  taffy: { repo: "DioxusLabs/taffy" },
+  accesskit: { repo: "AccessKit/accesskit" },
+  glyphon: { repo: "grovesNL/glyphon" },
+  bytemuck: { repo: "Lokathor/bytemuck" },
+  rfd: { repo: "PolyMeilex/rfd" },
+  keyring: { repo: "open-source-cooperative/keyring-rs" },
+  rusqlite: { repo: "rusqlite/rusqlite" },
 };
 
 function compareVersions(left, right) {

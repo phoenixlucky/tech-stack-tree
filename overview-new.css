@@ -1,0 +1,230 @@
+/* Native Rust + GPU overview refactor */
+
+.native-overview .intro {
+  padding-bottom: clamp(30px, 3vw, 44px);
+}
+
+/* Refactor comparison */
+.native-compare {
+  margin-top: 2px;
+  padding-top: 26px;
+  border-top: 1px solid rgba(205, 216, 209, .7);
+}
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.compare-card {
+  position: relative;
+  min-width: 0;
+  padding: 16px 17px 17px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(160deg, #fff, #fbfcfa);
+  box-shadow: 0 1px 0 #fff inset;
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.compare-card:hover,
+.compare-card:focus-visible {
+  border-color: var(--compare-border, #cfd8d2);
+  box-shadow: 0 12px 26px -18px rgba(21, 42, 38, .4);
+  transform: translateY(-2px);
+}
+.compare-card.is-remove {
+  --compare-accent: #8b5a4a;
+  --compare-soft: #fbf1ec;
+  --compare-border: #e6cfc5;
+  background: linear-gradient(155deg, #fff, #fcf7f3);
+}
+.compare-card.is-replace {
+  --compare-accent: #4f45ad;
+  --compare-soft: #f1efff;
+  --compare-border: #d5cff5;
+  background: linear-gradient(155deg, #fff, #f8f7ff);
+}
+.compare-card.is-keep {
+  --compare-accent: #7a5d25;
+  --compare-soft: #fbf4e4;
+  --compare-border: #e8d9b6;
+  background: linear-gradient(155deg, #fff, #fffcf5);
+}
+.compare-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  color: var(--compare-accent);
+  background: var(--compare-soft);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  white-space: nowrap;
+}
+.compare-card h3 {
+  margin: 10px 0 9px;
+  color: #26332f;
+  font-size: 15px;
+  line-height: 1.35;
+  letter-spacing: -.02em;
+}
+.compare-card ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.compare-card li {
+  position: relative;
+  padding-left: 15px;
+  color: #58665e;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.compare-card li::before {
+  position: absolute;
+  top: .62em;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  content: "";
+  background: var(--compare-accent);
+  opacity: .65;
+}
+
+/* Branch accents */
+.branch-gpu {
+  --accent: #5b4bc4;
+  --accent-soft: #f1efff;
+  --accent-border: rgba(91, 75, 196, .28);
+}
+.branch-ui {
+  --accent: #2c7a67;
+  --accent-soft: var(--green-soft);
+  --accent-border: rgba(44, 122, 103, .28);
+}
+.branch-platform {
+  --accent: #2f6f8f;
+  --accent-soft: #e9f3f8;
+  --accent-border: rgba(47, 111, 143, .28);
+}
+.branch-tools {
+  --accent: #8a6420;
+  --accent-soft: #f8f0dc;
+  --accent-border: rgba(138, 100, 32, .28);
+}
+
+.native-overview .branch-rust,
+.native-overview .branch-gpu,
+.native-overview .branch-ui {
+  grid-column: span 2;
+}
+.native-overview .branch-platform,
+.native-overview .branch-tools {
+  grid-column: span 3;
+}
+
+.flow-gpu {
+  background: #f1efff;
+  border-color: #dcd7fb;
+  color: #5440a8;
+}
+
+/* Frame pipeline */
+.native-frame {
+  margin-top: 32px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(205, 216, 209, .7);
+}
+.frame-track {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.frame-step {
+  position: relative;
+  min-width: 0;
+  padding: 14px 14px 15px;
+  border: 1px solid #e2ebe4;
+  border-radius: 13px;
+  background:
+    radial-gradient(120% 130% at 0% 0%, rgba(91, 75, 196, .06), transparent 58%),
+    linear-gradient(160deg, #fff, #fafbf9);
+  box-shadow: 0 1px 0 #fff inset;
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.frame-step::before {
+  position: absolute;
+  top: 0;
+  right: 14px;
+  left: 14px;
+  height: 2px;
+  border-radius: 2px;
+  content: "";
+  background: linear-gradient(90deg, #6b5bd1, transparent);
+  opacity: .55;
+}
+.frame-step:hover,
+.frame-step:focus-visible {
+  border-color: #d4cff0;
+  box-shadow: 0 10px 24px -16px rgba(49, 39, 111, .38);
+  transform: translateY(-2px);
+}
+.frame-index {
+  color: #8a8f9a;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+.frame-kicker {
+  display: block;
+  margin-top: 7px;
+  color: #6251b8;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .13em;
+}
+.frame-step h3 {
+  margin: 5px 0 5px;
+  color: #2d3742;
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: -.01em;
+}
+.frame-step p {
+  margin: 0;
+  color: #5c6e67;
+  font-size: 12px;
+  line-height: 1.62;
+}
+
+@media (max-width: 1080px) {
+  .frame-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 960px) {
+  .compare-grid { grid-template-columns: 1fr; }
+  .native-overview .branch-rust,
+  .native-overview .branch-gpu { grid-column: span 1; }
+  .native-overview .branch-ui { grid-column: span 2; }
+  .native-overview .branch-platform,
+  .native-overview .branch-tools { grid-column: span 2; }
+  .native-frame { margin-top: 26px; padding-top: 22px; }
+}
+
+@media (max-width: 720px) {
+  .native-overview .branch-grid > .branch { grid-column: 1; }
+  .native-compare { padding-top: 22px; }
+}
+
+@media (max-width: 580px) {
+  .frame-track { grid-template-columns: 1fr; }
+}
