@@ -27,6 +27,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/fetch-latest-versions.mjs
+      - name: Check navigation and version page links
+        run: node scripts/prepare-pages.mjs
       - name: Configure Pages
         uses: actions/configure-pages@v6
       - name: Upload static site
