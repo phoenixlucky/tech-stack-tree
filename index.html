@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#fafaf9">
     <meta name="description" content="Ethan Wilkins 技术栈：Tauri 桌面应用架构，覆盖 Rust 核心、TypeScript MCP Adapter、Vue 界面、Go / Python 侧车工具、横切工程能力与交付链路。">
-    <title>Ethan Wilkins 技术栈 · 架构图谱</title>
+    <title>Tauri 技术栈总览 · Ethan Wilkins</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="icon" href="assets/stack.svg">
     <script src="search.js" defer></script>
@@ -21,7 +21,7 @@
         </a>
         <nav class="header-nav" aria-label="页面导航">
           <a class="header-link is-current" href="index.html" aria-current="page">技术栈总览</a>
-          <a class="header-link" href="overview-new.html">技术栈新</a>
+          <a class="header-link" href="overview-new.html">原生渲染</a>
           <a class="header-link" href="agent.html">Agent 架构</a>
           <a class="header-link" href="mcp.html">MCP 架构</a>
           <a class="header-link" href="python.html">Python 架构</a>
@@ -36,11 +36,11 @@
 
       <main id="top" class="overview">
         <section class="intro" aria-labelledby="page-title">
-          <p class="eyebrow">APPLICATION BLUEPRINT <span class="eyebrow-line"></span> 01 / 06</p>
+          <p class="eyebrow">TAURI BLUEPRINT <span class="eyebrow-line"></span> 01 / 07</p>
           <div class="intro-row">
             <div class="intro-main">
-              <h1 id="page-title">Ethan Wilkins <span>技术栈</span></h1>
-              <p class="intro-copy">从界面交互到系统能力，再到模型调用、数据工具与交付链路，<br>梳理桌面应用的模块边界、横切约束和端到端路径。</p>
+              <h1 id="page-title">Tauri <span>技术栈总览</span></h1>
+              <p class="intro-copy">Tauri 连接 Vue 界面与 Rust 核心。沿着界面操作和模型调用两条路径，了解 MCP 适配器、Go 和 Python 工具如何协作。</p>
               <div class="stack-chips" aria-label="技术栈分支">
                 <a class="stack-chip" href="#rust"><img src="assets/rust.svg" width="17" height="17" alt="">Rust</a>
                 <a class="stack-chip" href="#mcp"><img src="assets/mcp.svg" width="17" height="17" alt="">MCP</a>
@@ -531,7 +531,7 @@
                 <p class="section-kicker">CROSS-CUTTING · 横切关注点</p>
                 <h2 id="crosscut-title">贯穿五条分支的工程约束</h2>
               </div>
-              <p class="section-intro">这些能力不单独占据一层，却在每次 IPC、MCP 和界面调用中持续生效。</p>
+              <p class="section-intro">权限、配置和错误处理等工程约束贯穿界面交互、进程通信与工具调用。</p>
             </div>
             <div class="crosscut-grid">
               <article class="crosscut-item tech-tip" tabindex="0" aria-label="安全边界：权限、密钥和完整性校验。" data-tip="安全边界：从 Tauri 能力白名单到 MCP 作用域，再到更新包签名，形成端到端的信任链。">
@@ -573,7 +573,7 @@
                 <p class="section-kicker">DELIVERY PIPELINE · 交付链路</p>
                 <h2 id="delivery-title">从本地开发到运行观测</h2>
               </div>
-              <p class="section-intro">架构不只描述运行时，也描述代码如何被验证、打包、签名和持续观察。</p>
+              <p class="section-intro">沿着代码从本地开发到正式发布的路径，查看验证、打包、签名和运行监测各环节。</p>
             </div>
             <ol class="pipeline-track">
               <li class="pipeline-stage tech-tip" tabindex="0" aria-label="本地开发：Vite 热更新与 Tauri dev。" data-tip="本地开发：前端使用 Vite 热更新，Rust 侧以 Tauri dev 运行；接口契约先于页面实现固定下来。">
@@ -619,7 +619,7 @@
 
       <footer class="site-footer">
         <span>ETHAN WILKINS · DESKTOP STACK</span>
-        <span class="footer-links">Rust <b>×</b> MCP <b>×</b> Vue <b>×</b> Go <b>×</b> Delivery <b>×</b> <a href="agent.html">Agent 架构 →</a> <b>×</b> <a href="mcp.html">MCP 架构 →</a> <b>×</b> <a href="python.html">Python 架构 →</a> <b>×</b> <a href="x.html">X 架构 →</a> <b>×</b> <a href="native.html">Native 3.0 →</a></span>
+        <span class="footer-links"><a href="overview-new.html">原生渲染</a> <a href="agent.html">Agent 架构</a> <a href="mcp.html">MCP 架构</a> <a href="python.html">Python 架构</a> <a href="x.html">X 架构</a> <a href="native.html">Native 3.0</a></span>
       </footer>
     </div>
   </body>

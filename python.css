@@ -43,7 +43,7 @@
   display: block;
   color: #8a6a24;
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .14em;
 }
@@ -61,7 +61,7 @@
   max-width: 34em;
   margin: 8px 0 0;
   color: #6a5c42;
-  font-size: 10.5px;
+  font-size: var(--text-body);
   line-height: 1.65;
 }
 .latest-main code {
@@ -71,7 +71,7 @@
   color: #6b4f12;
   background: #fffdf8;
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: var(--text-detail);
 }
 .latest-actions {
   display: flex;
@@ -85,7 +85,7 @@
   border-radius: 7px;
   color: #6b4f12;
   background: rgba(255, 255, 255, .72);
-  font-size: 9px;
+  font-size: var(--text-detail);
   font-weight: 700;
   text-decoration: none;
 }
@@ -107,14 +107,14 @@
 .latest-facts dt {
   color: #8a7a5d;
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .11em;
 }
 .latest-facts dd {
   margin: 3px 0 0;
   color: #4d422f;
-  font-size: 10.5px;
+  font-size: var(--text-body);
   font-weight: 650;
   line-height: 1.45;
 }
@@ -124,7 +124,7 @@
   padding: 8px 10px;
   border-top: 1px dashed #eadfc7;
   color: #7a6a4e;
-  font-size: 9px;
+  font-size: var(--text-detail);
   line-height: 1.55;
 }
 .latest-source code {
@@ -134,7 +134,7 @@
   color: #5f4a22;
   background: #fffdf8;
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: var(--text-detail);
 }
 
 /* ---------- Runtime layers ---------- */
@@ -179,14 +179,14 @@
 .py-layer-index {
   color: #8b7a56;
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .08em;
 }
 .py-layer-code {
   color: #8a6a24;
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: var(--text-label);
   font-weight: 700;
   letter-spacing: .04em;
   text-align: right;
@@ -194,13 +194,13 @@
 .py-layer h3 {
   margin: 7px 0 4px;
   color: #2d433d;
-  font-size: 14px;
+  font-size: var(--text-card-title);
   letter-spacing: -.015em;
 }
 .py-layer > p {
   margin: 0;
   color: #5c6e67;
-  font-size: 10px;
+  font-size: var(--text-body);
   line-height: 1.62;
 }
 .py-layer ul {
@@ -215,7 +215,7 @@
   position: relative;
   padding-left: 11px;
   color: #64766e;
-  font-size: 9px;
+  font-size: var(--text-detail);
   line-height: 1.5;
 }
 .py-layer li::before {
@@ -260,7 +260,7 @@
   color: #7b5d1e;
   background: #fdf8ec;
   font-family: var(--font-mono);
-  font-size: 7px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .07em;
   white-space: nowrap;
@@ -268,14 +268,14 @@
 .py-highlight h3 {
   margin: 7px 0 4px;
   color: #2d433d;
-  font-size: 12px;
+  font-size: var(--text-card-title);
   line-height: 1.4;
   letter-spacing: -.01em;
 }
 .py-highlight p {
   margin: 0;
   color: #5c6e67;
-  font-size: 9.5px;
+  font-size: var(--text-body);
   line-height: 1.6;
 }
 .py-highlight code,
@@ -289,7 +289,7 @@
   color: #35584b;
   background: #f8fbf8;
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: var(--text-detail);
 }
 
 /* ---------- Concurrency and memory ---------- */
@@ -326,7 +326,7 @@
   color: #47685d;
   background: #edf5f0;
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .12em;
 }
@@ -340,7 +340,7 @@
 .py-panel > p {
   margin: 0;
   color: #5c6e67;
-  font-size: 10.5px;
+  font-size: var(--text-body);
   line-height: 1.7;
 }
 .py-facts {
@@ -354,7 +354,7 @@
   position: relative;
   padding-left: 12px;
   color: #53665d;
-  font-size: 9.5px;
+  font-size: var(--text-body);
   line-height: 1.55;
 }
 .py-facts li::before {
@@ -393,7 +393,7 @@
   border-radius: 8px;
   color: #4b6670;
   background: #f7fbfc;
-  font-size: 9px;
+  font-size: var(--text-detail);
   line-height: 1.35;
   white-space: nowrap;
 }
@@ -401,7 +401,7 @@
   display: block;
   color: #2f5663;
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: var(--text-detail);
   font-weight: 750;
 }
 .py-sidecar-node.is-core {
@@ -435,19 +435,19 @@
 .py-sidecar-card span {
   color: #6a8075;
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .12em;
 }
 .py-sidecar-card h3 {
   margin: 4px 0 4px;
   color: #2d433d;
-  font-size: 11.5px;
+  font-size: var(--text-card-title);
 }
 .py-sidecar-card p {
   margin: 0;
   color: #5c6e67;
-  font-size: 9.5px;
+  font-size: var(--text-body);
   line-height: 1.6;
 }
 .py-code {
@@ -459,7 +459,7 @@
   color: #dcebf1;
   background: #14262c;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--text-detail);
   line-height: 1.75;
   scrollbar-width: thin;
 }
@@ -483,14 +483,14 @@ table.matrix {
   width: 100%;
   min-width: 860px;
   border-collapse: collapse;
-  font-size: 10.5px;
+  font-size: var(--text-body);
 }
 .matrix thead th {
   padding: 11px 13px;
   border-bottom: 1px solid #dde8e1;
   color: #4d675c;
   background: linear-gradient(180deg, #f7fbf8, #f1f7f3);
-  font-size: 8px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .1em;
   text-align: left;
@@ -508,14 +508,14 @@ table.matrix {
 .matrix td strong {
   display: block;
   color: #2d433d;
-  font-size: 11px;
+  font-size: var(--text-body);
   font-weight: 720;
 }
 .matrix td span.sub {
   display: block;
   margin-top: 2px;
   color: #7a8c83;
-  font-size: 9px;
+  font-size: var(--text-detail);
 }
 .matrix code {
   padding: 1px 5px;
@@ -524,7 +524,7 @@ table.matrix {
   color: #35584b;
   background: #f8fbf8;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--text-detail);
   white-space: nowrap;
 }
 
@@ -551,14 +551,14 @@ table.matrix {
   color: #47685d;
   background: #edf5f0;
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .12em;
 }
 .py-guard h3 {
   margin: 9px 0 6px;
   color: #2d433d;
-  font-size: 14px;
+  font-size: var(--text-card-title);
   letter-spacing: -.02em;
 }
 .guard-list {
@@ -572,7 +572,7 @@ table.matrix {
   position: relative;
   padding-left: 12px;
   color: #51645c;
-  font-size: 10px;
+  font-size: var(--text-body);
   line-height: 1.6;
 }
 .guard-list li::before {
@@ -610,20 +610,20 @@ table.matrix {
 .check-no {
   color: #7c9188;
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .08em;
 }
 .check-card h3 {
   margin: 6px 0 4px;
   color: #2d433d;
-  font-size: 11.5px;
+  font-size: var(--text-card-title);
   letter-spacing: -.01em;
 }
 .check-card p {
   margin: 0;
   color: #5c6e67;
-  font-size: 9.5px;
+  font-size: var(--text-body);
   line-height: 1.6;
 }
 

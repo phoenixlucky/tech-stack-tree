@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#fafaf9">
     <meta name="description" content="Rust Native Desktop 3.0 目标架构图谱：GPUI 原生 UI、进程内 Typed Rust API、Rust Core、Agent Runtime、rmcp MCP Runtime、SQLite 数据与本地推理、Wasmtime / Python 隔离 Worker，以及 GUI 选型、性能目标与七阶段迁移路线。">
-    <title>Rust Native 3.0 架构图谱 · GPUI、Rust Core 与 Agent Native</title>
+    <title>Rust Native 3.0 架构图谱 · Ethan Wilkins</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="native.css">
     <link rel="icon" href="assets/stack.svg">
@@ -21,7 +21,7 @@
         </a>
         <nav class="header-nav" aria-label="页面导航">
           <a class="header-link" href="index.html">技术栈总览</a>
-          <a class="header-link" href="overview-new.html">技术栈新</a>
+          <a class="header-link" href="overview-new.html">原生渲染</a>
           <a class="header-link" href="agent.html">Agent 架构</a>
           <a class="header-link" href="mcp.html">MCP 架构</a>
           <a class="header-link" href="python.html">Python 架构</a>
@@ -36,11 +36,12 @@
 
       <main id="top">
         <section class="intro" aria-labelledby="page-title">
-          <p class="eyebrow">NATIVE BLUEPRINT <span class="eyebrow-line"></span> 06 / 06</p>
+          <p class="eyebrow">RUST NATIVE BLUEPRINT <span class="eyebrow-line"></span> 07 / 07</p>
           <div class="intro-row">
             <div class="intro-main">
-              <h1 id="page-title">Rust Native <span>3.0 架构图谱</span></h1>
-              <p class="intro-copy">以 <strong>Rust First · GPU Native · Local First · Agent Native</strong> 为目标：在同一进程内，用 GPUI 渲染原生界面，让界面、核心业务与 Agent Runtime 通过类型安全接口协作；Web、Python 与 Go 退为按需接入的外部能力。</p>
+              <h1 id="page-title">Rust Native 3.0 <span>架构图谱</span></h1>
+              <p class="intro-copy">这套桌面应用方案用 GPUI 渲染界面，让界面、核心业务与 Agent 运行时在同一 Rust 进程内协作。Web、Python 和 Go 按需接入，承担需要隔离的任务。</p>
+              <p class="version-note">Rust First · GPU Native · Local First · Agent Native</p>
             </div>
             <div class="intro-aside">
               <div class="version-pill"><span class="status-dot"></span> Desktop <strong>3.0</strong> <span>Target</span></div>
@@ -128,7 +129,7 @@
               <p class="section-kicker">EVOLUTION · 演进路径</p>
               <h2 id="overview-title">从 Web 壳到 Rust 原生桌面</h2>
             </div>
-            <p class="section-intro">三代架构的差别不只是换了 UI 框架，而是把跨语言、跨进程的调用，收敛为同进程内的类型安全协作。</p>
+            <p class="section-intro">对比三代桌面架构，重点看界面和业务逻辑在何处运行，以及它们如何交换数据。</p>
           </div>
           <div class="n-evolution" aria-label="桌面架构三重境界">
             <article class="n-era">
@@ -152,7 +153,7 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">LAYERED ARCHITECTURE · 目标分层</p>
-                <h2 id="layers-title">模块化单体 + 隔离 Worker，而不是本地微服务</h2>
+                <h2 id="layers-title">模块化单体与独立 Worker</h2>
               </div>
               <p class="section-intro">UI 与业务在同一个 Rust 进程内通过类型安全接口协作；只有外部 MCP、隔离插件与独立 Worker 才跨进程或走网络。</p>
             </div>
@@ -230,7 +231,7 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">2.0 → 3.0 · 替换关系</p>
-                <h2 id="replace-title">不是语言统一，而是消除不必要的跨边界</h2>
+                <h2 id="replace-title">减少跨语言与跨进程调用</h2>
               </div>
               <p class="section-intro">最大变化是 UI 与核心业务在同一个 Rust 进程内通过类型安全接口协作，避免不必要的跨语言调用、JSON 序列化与 IPC。</p>
             </div>
@@ -265,7 +266,7 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">SEVEN BRANCHES · 七大核心技术分支</p>
-                <h2 id="branches-title">新版技术栈的七个分支</h2>
+                <h2 id="branches-title">原生桌面技术栈的七个分支</h2>
               </div>
               <p class="section-intro">每个分支有清晰边界，但初期不必全部拆成独立 crate；先按逻辑模块划分，再按需要物理拆分。</p>
             </div>
@@ -319,9 +320,9 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">GUI SELECTION · GPU 原生 UI 选型</p>
-                <h2 id="gui-title">GPUI 为主，Iced / egui 作备选</h2>
+                <h2 id="gui-title">GPUI、Iced 与 egui 选型对比</h2>
               </div>
-              <p class="section-intro">已有 Agent、MCP、Python 与工具调用体系，更适合从 GPUI 开始，而不是直接从 wgpu 自研整套 GUI；不建议主程序同时维护多套 GUI 框架。</p>
+              <p class="section-intro">考虑到现有的 Agent、MCP 和 Python 工具，方案优先采用 GPUI，同时评估 Iced 和 egui 的适用场景。</p>
             </div>
             <div class="n-table-wrap">
               <table class="n-table">
@@ -376,9 +377,9 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">IPC &amp; MCP · 调用链重构</p>
-                <h2 id="ipc-title">内置工具直连 Rust Service，外部生态才走协议</h2>
+                <h2 id="ipc-title">内置工具与外部服务的调用路径</h2>
               </div>
-              <p class="section-intro">MCP 使用官方 Rust SDK rmcp，已提供 Client、Server 以及 stdio、Streamable HTTP 等传输能力；保留第三方 MCP 生态兼容性。</p>
+              <p class="section-intro">内置工具直接调用 Rust 服务。外部工具通过 rmcp 接入 MCP，支持 stdio 和 Streamable HTTP 两种传输方式。</p>
             </div>
             <div class="n-chain-grid">
               <article class="n-chain is-old">
@@ -447,7 +448,7 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">WORKSPACE · 目录结构</p>
-                <h2 id="layout-title">Cargo Workspace + 模块化单体 + 隔离 Worker</h2>
+                <h2 id="layout-title">Cargo 工作区与模块划分</h2>
               </div>
               <p class="section-intro">以下是建议的逻辑模块边界；初期不必全部拆成独立 crate，按编译边界和团队维护成本逐步拆。</p>
             </div>
@@ -506,7 +507,7 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">BOUNDARIES · 语言与进程</p>
-                <h2 id="languages-title">Rust First 不等于 Rust Only</h2>
+                <h2 id="languages-title">Rust 与外部语言的分工</h2>
               </div>
               <p class="section-intro">能在 Rust 进程内安全完成的工作优先在 Rust 内完成；需要独立生命周期、故障隔离或专用语言生态的工作，才交给外部进程。</p>
             </div>
@@ -534,9 +535,9 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">PERFORMANCE · 验收目标</p>
-                <h2 id="perf-title">初始性能目标，不是实测结果</h2>
+                <h2 id="perf-title">初始性能目标与验证方法</h2>
               </div>
-              <p class="section-intro">原生 GPU 渲染并不自动意味着低内存、低功耗和高帧率；需要在 Windows、macOS、Linux 上分别建立基准，并同时记录目标值与实测值。</p>
+              <p class="section-intro">以下数值是设计目标，尚未实测。验收时需分别在 Windows、macOS 和 Linux 上记录基准值和实测值。</p>
             </div>
             <div class="n-metric-grid">
               <div class="n-metric">
@@ -586,7 +587,7 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">ROADMAP · 重构实施顺序</p>
-                <h2 id="phases-title">七阶段渐进迁移，不一次性推倒重来</h2>
+                <h2 id="phases-title">原生桌面的七个迁移阶段</h2>
               </div>
               <p class="section-intro">先验证 GPUI 的原生能力，再迁移 Domain 与界面，最后收缩外部 Sidecar 并完成性能与交付闭环。每个阶段都保留可回退路径。</p>
             </div>
@@ -664,7 +665,7 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">DESIGN CHECKLIST · 落地清单</p>
-                <h2 id="checklist-title">动手前先回答六个边界问题</h2>
+                <h2 id="checklist-title">架构实施前的六项检查</h2>
               </div>
               <p class="section-intro">这份 3.0 目前是目标架构设计，不是已编译验证的实现；版本号与性能指标都要在实际实施时统一验证并锁定。悬停或聚焦卡片可查看检查方式。</p>
             </div>
@@ -708,7 +709,7 @@
                 <p class="section-kicker">SOURCES · 参考来源</p>
                 <h2 id="sources-title">框架与协议入口</h2>
               </div>
-              <p class="section-intro">本页把目标架构整理为图谱；未直接修改应用代码，也未编译测试上述技术组合，版本号应在实际实施时统一验证并锁定。</p>
+              <p class="section-intro">以下文档用于核对框架能力与协议细节。实施前还需验证各组件的兼容性并锁定版本。</p>
             </div>
             <div class="n-source-grid">
               <article class="n-source-group">
@@ -751,7 +752,7 @@
 
       <footer class="site-footer">
         <span>ETHAN WILKINS · RUST NATIVE 3.0</span>
-        <span class="footer-links"><a href="index.html">← 技术栈总览（2.0）</a> <b>×</b> <a href="agent.html">Agent 架构</a> <b>×</b> <a href="mcp.html">MCP 架构</a> <b>×</b> <a href="python.html">Python 架构</a> <b>×</b> <a href="x.html">X 架构</a> <b>×</b> <a href="#top">↑ 顶部</a></span>
+        <span class="footer-links"><a href="index.html">技术栈总览</a> <a href="overview-new.html">原生渲染</a> <a href="agent.html">Agent 架构</a> <a href="mcp.html">MCP 架构</a> <a href="python.html">Python 架构</a> <a href="x.html">X 架构</a> <a href="#top">↑ 顶部</a></span>
       </footer>
     </div>
   </body>

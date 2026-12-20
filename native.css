@@ -18,17 +18,6 @@
   padding-top: 32px;
   border-top: 1px solid rgba(205, 216, 209, .7);
 }
-.section-block .section-head { margin-bottom: 20px; }
-.section-block .section-head h2 {
-  font-size: clamp(20px, 2.1vw, 25px);
-  line-height: 1.3;
-}
-.section-block .section-kicker { font-size: 11px; }
-.section-block .section-intro {
-  max-width: 40em;
-  font-size: 13px;
-  line-height: 1.75;
-}
 
 /* ---------- Table of contents ---------- */
 .n-toc {
@@ -165,7 +154,7 @@
 .n-era p {
   margin: 0;
   color: #556861;
-  font-size: 12.5px;
+  font-size: var(--text-body);
   line-height: 1.65;
 }
 
@@ -459,7 +448,7 @@ table.n-table {
 .n-branch p {
   margin: 0;
   color: #60746b;
-  font-size: 12px;
+  font-size: var(--text-body);
   line-height: 1.55;
 }
 .n-tags {
@@ -536,7 +525,7 @@ table.n-table {
   border-radius: 8px;
   color: #4f6259;
   background: #fff;
-  font-size: 11.5px;
+  font-size: var(--text-body);
   font-weight: 600;
   line-height: 1.4;
 }
@@ -565,7 +554,7 @@ table.n-table {
 .n-chain p {
   margin: 12px 0 0;
   color: #5f736a;
-  font-size: 12px;
+  font-size: var(--text-body);
   line-height: 1.65;
 }
 
@@ -668,7 +657,7 @@ table.n-table {
 .n-metric p {
   margin: 7px 0 0;
   color: #556a61;
-  font-size: 12px;
+  font-size: var(--text-body);
   line-height: 1.6;
 }
 
@@ -735,7 +724,7 @@ table.n-table {
 .n-phase p {
   margin: 0;
   color: #566b62;
-  font-size: 12.5px;
+  font-size: var(--text-body);
   line-height: 1.62;
 }
 .n-phase-gate {
@@ -793,7 +782,7 @@ table.n-table {
 .n-check p {
   margin: 0;
   color: #566b62;
-  font-size: 12.5px;
+  font-size: var(--text-body);
   line-height: 1.65;
 }
 
@@ -817,7 +806,7 @@ table.n-table {
   gap: 8px;
   margin: 0 0 9px;
   color: #2d433d;
-  font-size: 14px;
+  font-size: var(--text-card-title);
   line-height: 1.35;
   letter-spacing: -.01em;
 }
@@ -841,7 +830,7 @@ table.n-table {
   position: relative;
   padding-left: 12px;
   color: #566b62;
-  font-size: 12px;
+  font-size: var(--text-body);
   line-height: 1.62;
 }
 .n-source-group li::before {
@@ -923,7 +912,6 @@ table.n-table {
 
 @media (max-width: 700px) {
   .section-block { margin-top: 28px; padding-top: 24px; }
-  .section-block .section-head h2 { font-size: 20px; }
   .architecture { margin-top: 24px; }
   .n-arch { padding: 14px; }
   .n-arch-base { grid-template-columns: 1fr; }
@@ -1011,7 +999,7 @@ table.n-table {
 @media (max-width: 420px) {
   .n-toc-links a { padding: 6px 8px; font-size: 11.5px; }
   .n-chain { padding: 14px; }
-  .n-chain-flow li { font-size: 11px; padding: 5px 8px; }
+  .n-chain-flow li { font-size: var(--text-body); padding: 5px 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

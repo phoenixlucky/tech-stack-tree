@@ -3,15 +3,6 @@
 .native-overview .intro {
   padding-bottom: clamp(30px, 3vw, 44px);
 }
-.native-overview h1 span {
-  display: inline-block;
-}
-
-@media (min-width: 961px) {
-  .native-overview h1 {
-    font-size: clamp(36px, 3.95vw, 56px);
-  }
-}
 
 /* Refactor comparison */
 .native-compare {
@@ -89,7 +80,7 @@
   position: relative;
   padding-left: 15px;
   color: #58665e;
-  font-size: 12px;
+  font-size: var(--text-body);
   line-height: 1.55;
 }
 .compare-card li::before {
@@ -204,14 +195,14 @@
 .frame-step h3 {
   margin: 5px 0 5px;
   color: #2d3742;
-  font-size: 13px;
+  font-size: var(--text-card-title);
   line-height: 1.4;
   letter-spacing: -.01em;
 }
 .frame-step p {
   margin: 0;
   color: #5c6e67;
-  font-size: 12px;
+  font-size: var(--text-body);
   line-height: 1.62;
 }
 

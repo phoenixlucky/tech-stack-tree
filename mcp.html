@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#fafaf9">
     <meta name="description" content="MCP 架构图谱：从 Host、Client、Server 三层角色与无状态 JSON-RPC，到 Skills / Tools / Resources 三层能力、Tasks / Elicitation / File Uploads 协作面，再到 Code Mode 上下文经济学。">
-    <title>MCP 架构图谱 · 协议、协作面与 Code Mode</title>
+    <title>MCP 架构图谱 · Ethan Wilkins</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="mcp.css">
     <link rel="icon" href="assets/stack.svg">
@@ -21,7 +21,7 @@
         </a>
         <nav class="header-nav" aria-label="页面导航">
           <a class="header-link" href="index.html">技术栈总览</a>
-          <a class="header-link" href="overview-new.html">技术栈新</a>
+          <a class="header-link" href="overview-new.html">原生渲染</a>
           <a class="header-link" href="agent.html">Agent 架构</a>
           <a class="header-link is-current" href="mcp.html" aria-current="page">MCP 架构</a>
           <a class="header-link" href="python.html">Python 架构</a>
@@ -36,12 +36,12 @@
 
       <main id="top">
         <section class="intro" aria-labelledby="page-title">
-          <p class="eyebrow">MCP BLUEPRINT <span class="eyebrow-line"></span> 03 / 06</p>
+          <p class="eyebrow">MCP BLUEPRINT <span class="eyebrow-line"></span> 04 / 07</p>
           <div class="intro-row">
             <div class="intro-main">
               <h1 id="page-title">MCP <span>架构图谱</span></h1>
-              <p class="intro-copy">从 Host、Client、Server 三层角色，到无状态 JSON-RPC 与 Skills / Tools / Resources 三层能力，再到 Tasks、Elicitation、File Uploads 与 Code Mode 的协作面——把协议层、上下文预算和执行边界放在同一张图上。</p>
-              <p class="version-note">以 MCP 规范 2026-07-28 与 2026-11 Skills / Tasks / File Uploads 更新为参照 · 悬停或聚焦条目查看说明</p>
+              <p class="intro-copy">从一次工具调用看 Host、Client 与 Server 如何分工，再看任务委派、文件交换和 Code Mode 如何影响上下文用量与执行权限。</p>
+              <p class="version-note">参考规范 · MCP 2026-07-28 及 2026 年 11 月扩展更新 <span>悬停或聚焦条目查看说明</span></p>
             </div>
             <div class="intro-aside">
               <div class="version-pill"><span class="status-dot"></span> MCP <strong>JSON-RPC 2.0</strong> <span>2026-07-28</span></div>
@@ -127,9 +127,9 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">TOPOLOGY · 三角色</p>
-                <h2 id="roles-title">谁拥有模型，谁拥有连接，谁拥有数据</h2>
+                <h2 id="roles-title">Host、Client 与 Server 的职责</h2>
               </div>
-              <p class="section-intro">Host 管上下文与同意，Client 管一条连接，Server 管能力与数据。三者职责不混，协议才不会退化成又一层集成胶水。</p>
+              <p class="section-intro">Host 管理上下文和用户授权，Client 维护与单个 Server 的连接，Server 提供工具和数据。</p>
             </div>
 
             <div class="topology" role="img" aria-label="一个 Host 持有多个 Client，每个 Client 对应一个 Server，请求逐条自包含">
@@ -196,7 +196,7 @@
                 <p class="section-kicker">PROTOCOL CORE · 协议内核</p>
                 <h2 id="protocol-title">无状态请求，双向通知</h2>
               </div>
-              <p class="section-intro">不是 REST 资源树，也不是带会话状态的 RPC：请求由 Client 发往 Server，响应回到 Client，通知双向流动；每条请求自带版本与能力。</p>
+              <p class="section-intro">Client 向 Server 发送请求并接收响应，双方都可以发送通知。每条请求都带有版本和能力信息。</p>
             </div>
 
             <div class="protocol-grid">
@@ -383,9 +383,9 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">COLLABORATION · 协作面</p>
-                <h2 id="collab-title">把 Server 当成另一个 Agent</h2>
+                <h2 id="collab-title">Agent 与 MCP Server 如何协作</h2>
               </div>
-              <p class="section-intro">工具只回答“能做什么”。生产环境还要回答“怎么做、做多久、做到一半找谁确认、文件怎么给”。这不是让 server 变成 Agent，而是补齐 Agent 间协作的接口——Skills、Tasks、Elicitation 与 File Uploads 把这四件事补上。</p>
+              <p class="section-intro">Skills 提供操作方法，Tasks 跟踪执行进度，Elicitation 向用户请求补充信息，File Uploads 负责文件传递。</p>
             </div>
 
             <div class="cap-stack">
@@ -532,9 +532,9 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">CONTEXT ECONOMICS · 上下文经济学</p>
-                <h2 id="context-title">把工具变成代码，而不是把工具塞满上下文</h2>
+                <h2 id="context-title">Code Mode 如何减少上下文占用</h2>
               </div>
-              <p class="section-intro">Code Mode 不是 MCP 协议的一部分，而是 Host 侧对工具的一种装配方式。Anthropic 工程团队给出的同一任务对照：150,000 tokens 的工具上下文，按需读取后约 2,000 tokens，节省 98.7%。关键不是换模型，而是换调用方式。</p>
+              <p class="section-intro">Code Mode 是 Host 端按需加载工具的一种方式，独立于 MCP 协议。Anthropic 在同一任务中将工具上下文从 150,000 个 token 减至约 2,000 个，降幅为 98.7%。</p>
             </div>
 
             <p class="codemode-sequence" aria-label="Code Mode 路径：工具、文件、代码、过滤、答案">
@@ -659,9 +659,9 @@ console.log(pending.slice(<span class="s">0</span>, <span class="s">5</span>));<
             <div class="section-head">
               <div>
                 <p class="section-kicker">ASSEMBLY PIPELINE · 装配管线</p>
-                <h2 id="assembly-title">从一个 server URL 到一次可用调用</h2>
+                <h2 id="assembly-title">从服务地址到首次工具调用</h2>
               </div>
-              <p class="section-intro">连接不是配置文件的附属品，而是一条有发现、目录、授权、快照和执行的生命周期。</p>
+              <p class="section-intro">从发现服务、获取工具目录到授权和执行，逐步跟踪一次连接的生命周期。</p>
             </div>
             <ol class="pipeline-track pipeline-eight">
               <li class="pipeline-stage tech-tip" tabindex="0" data-tip="配置声明本地命令或远程 URL、超时与协议版本策略；凭据放在配置之外，由安全存储或 OAuth 流程管理。">
@@ -711,9 +711,9 @@ console.log(pending.slice(<span class="s">0</span>, <span class="s">5</span>));<
             <div class="section-head">
               <div>
                 <p class="section-kicker">FAILURE MODES · 失败模式</p>
-                <h2 id="risks-title">MCP 架构最容易坏在哪里</h2>
+                <h2 id="risks-title">MCP 集成的常见故障</h2>
               </div>
-              <p class="section-intro">协议解决“怎么连”，不自动解决“连多少、信多少、传多少”。下面这些问题通常成对出现。</p>
+              <p class="section-intro">接入服务后，还需要控制连接数量、授权范围和数据传输量。</p>
             </div>
             <div class="matrix-wrap">
               <table class="matrix">
@@ -801,7 +801,7 @@ console.log(pending.slice(<span class="s">0</span>, <span class="s">5</span>));<
             <div class="section-head">
               <div>
                 <p class="section-kicker">GUARDRAILS · 三层护栏</p>
-                <h2 id="guards-title">协议、执行、上下文，各管一段</h2>
+                <h2 id="guards-title">协议、执行与上下文控制</h2>
               </div>
               <p class="section-intro">授权解决“谁能用”，沙箱解决“能碰什么”，上下文策略解决“模型能看到多少”。三者不能互相替代。</p>
             </div>
@@ -845,7 +845,7 @@ console.log(pending.slice(<span class="s">0</span>, <span class="s">5</span>));<
             <div class="section-head">
               <div>
                 <p class="section-kicker">BOUNDARIES · 概念边界</p>
-                <h2 id="boundaries-title">MCP、Skill、Agent、A2A 各管什么</h2>
+                <h2 id="boundaries-title">MCP、Skill、Agent 与 A2A 的分工</h2>
               </div>
               <p class="section-intro">把“调用函数、连接能力、传递方法、自主规划、Agent 间协作、知识检索、流程编排”拆开看，架构才不会混为一谈。</p>
             </div>
@@ -926,9 +926,9 @@ console.log(pending.slice(<span class="s">0</span>, <span class="s">5</span>));<
             <div class="section-head">
               <div>
                 <p class="section-kicker">REFERENCE ARCHITECTURE · 编排者</p>
-                <h2 id="orchestration-title">主 Agent 变薄，专业服务变厚</h2>
+                <h2 id="orchestration-title">主 Agent 与专业服务的分工</h2>
               </div>
-              <p class="section-intro">MCP 不要求把所有业务逻辑写进主 Agent 的 system prompt。更合理的分层是：主 Agent 负责理解、规划与整合，专业服务负责领域知识与执行。</p>
+              <p class="section-intro">主 Agent 理解需求、规划任务并整合结果，专业服务提供领域知识并执行具体操作。</p>
             </div>
 
             <div class="orch-flow">
@@ -997,9 +997,9 @@ console.log(pending.slice(<span class="s">0</span>, <span class="s">5</span>));<
             <div class="section-head">
               <div>
                 <p class="section-kicker">DESIGN CHECKLIST · 落地清单</p>
-                <h2 id="checklist-title">接入下一个 MCP Server 前</h2>
+                <h2 id="checklist-title">MCP Server 接入检查清单</h2>
               </div>
-              <p class="section-intro">六个问题回答清楚，架构基本就稳了；回答不清，通常会在上下文或权限上付出代价。</p>
+              <p class="section-intro">接入前逐项核对上下文用量、授权范围与执行边界。</p>
             </div>
             <div class="check-grid">
               <article class="check-card tech-tip" tabindex="0" data-tip="一个 server 最好只包一个系统边界；工具数量、命名和返回结构要稳定，避免把整个 SaaS 套件塞进一个 namespace。">
@@ -1039,7 +1039,7 @@ console.log(pending.slice(<span class="s">0</span>, <span class="s">5</span>));<
 
       <footer class="site-footer">
         <span>ETHAN WILKINS · MCP ARCHITECTURE</span>
-        <span class="footer-links"><a href="index.html">← 技术栈总览</a> <b>×</b> <a href="agent.html">Agent 架构</a> <b>×</b> <a href="python.html">Python 架构</a> <b>×</b> <a href="x.html">X 架构</a> <b>×</b> <a href="native.html">Native 3.0</a> <b>×</b> <a href="https://modelcontextprotocol.io/specification/2026-07-28" target="_blank" rel="noopener noreferrer">MCP 规范 ↗</a></span>
+        <span class="footer-links"><a href="index.html">技术栈总览</a> <a href="overview-new.html">原生渲染</a> <a href="agent.html">Agent 架构</a> <a href="python.html">Python 架构</a> <a href="x.html">X 架构</a> <a href="native.html">Native 3.0</a> <a href="https://modelcontextprotocol.io/specification/2026-07-28" target="_blank" rel="noopener noreferrer">MCP 规范 ↗</a></span>
       </footer>
     </div>
   </body>

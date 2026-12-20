@@ -42,7 +42,7 @@
 .glyph-command,
 .glyph-tool {
   font-family: var(--font-sans);
-  font-size: 10px;
+  font-size: var(--text-label);
   letter-spacing: .03em;
 }
 .glyph-command { font-family: var(--font-mono); font-size: 14px; }
@@ -88,17 +88,17 @@
   color: #4f6a60;
   background: #f2f8f4;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--text-label);
   font-weight: 800;
 }
 .layer-kicker {
   display: block;
   color: #6a8075;
-  font-size: 8px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .16em;
 }
-.layer-info h2 {
+.layer-info h3 {
   margin: 3px 0 4px;
   color: #283e38;
   font-size: 15px;
@@ -108,7 +108,7 @@
 .layer-info p {
   margin: 0;
   color: #5c6e67;
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 1.65;
 }
 .layer-items {
@@ -125,7 +125,7 @@
   border-radius: 7px;
   color: #4b6058;
   background: #fff;
-  font-size: 10px;
+  font-size: var(--text-body);
   line-height: 1.4;
 }
 .layer-items li b {
@@ -137,7 +137,7 @@
 .extension-caption {
   margin: 0 0 14px;
   color: #667a70;
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 1.65;
 }
 
@@ -169,7 +169,7 @@
   color: #47685d;
   background: #edf5f0;
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .12em;
 }
@@ -183,7 +183,7 @@
 .guard-card > p {
   margin: 0;
   color: #5c6e67;
-  font-size: 10.5px;
+  font-size: var(--text-body);
   line-height: 1.7;
 }
 .guard-list {
@@ -197,7 +197,7 @@
   position: relative;
   padding-left: 12px;
   color: #51645c;
-  font-size: 10.5px;
+  font-size: var(--text-body);
   line-height: 1.6;
 }
 .guard-list li::before {
@@ -221,7 +221,7 @@
   color: #35584b;
   background: #f8fbf8;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--text-detail);
   white-space: nowrap;
 }
 .guard-card.policy .guard-list code { color: #6b4a34; background: #fdf8f4; border-color: #efe2d7; }
@@ -234,7 +234,7 @@
   color: #dcece4;
   background: #16261f;
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: var(--text-detail);
   line-height: 1.75;
   scrollbar-width: thin;
 }
@@ -266,21 +266,21 @@
 .surface-kind {
   display: block;
   color: #6a8075;
-  font-size: 7.5px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .16em;
 }
 .surface-card h3 {
   margin: 5px 0 6px;
   color: #2d433d;
-  font-size: 13px;
+  font-size: var(--text-card-title);
   line-height: 1.4;
   letter-spacing: -.015em;
 }
 .surface-card p {
   margin: 0;
   color: #5c6e67;
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 1.65;
 }
 .cmd-list {
@@ -298,7 +298,7 @@
   color: #3f5c52;
   background: #fff;
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: var(--text-detail);
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -306,7 +306,7 @@
   display: block;
   margin-top: 9px;
   color: #72847b;
-  font-size: 9px;
+  font-size: var(--text-detail);
   line-height: 1.55;
 }
 
@@ -323,14 +323,14 @@ table.matrix {
   width: 100%;
   min-width: 820px;
   border-collapse: collapse;
-  font-size: 10.5px;
+  font-size: var(--text-body);
 }
 .matrix thead th {
   padding: 11px 13px;
   border-bottom: 1px solid #dde8e1;
   color: #4d675c;
   background: linear-gradient(180deg, #f7fbf8, #f1f7f3);
-  font-size: 8px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .1em;
   text-align: left;
@@ -348,14 +348,14 @@ table.matrix {
 .matrix td strong {
   display: block;
   color: #2d433d;
-  font-size: 11px;
+  font-size: var(--text-body);
   font-weight: 720;
 }
 .matrix td span.sub {
   display: block;
   margin-top: 2px;
   color: #7a8c83;
-  font-size: 9px;
+  font-size: var(--text-detail);
 }
 
 /* ---------- Pipeline modifiers ---------- */
@@ -422,7 +422,7 @@ table.matrix {
   gap: 7px;
   color: var(--search-accent);
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .18em;
 }
@@ -440,7 +440,7 @@ table.matrix {
   color: #45675a;
   background: #f7fbf8;
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: var(--text-detail);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -463,7 +463,7 @@ table.matrix {
   border-radius: 999px;
   color: var(--search-accent);
   background: var(--search-soft);
-  font-size: 8px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .08em;
   white-space: nowrap;
@@ -493,7 +493,7 @@ table.matrix {
 .search-metrics span {
   display: block;
   color: #7a8c83;
-  font-size: 8px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .12em;
 }
@@ -516,7 +516,7 @@ table.matrix {
   color: #dcece4;
   background: #16261f;
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: var(--text-detail);
   line-height: 1.7;
   white-space: nowrap;
   scrollbar-width: thin;
@@ -536,7 +536,7 @@ table.matrix {
   position: relative;
   padding-left: 13px;
   color: #53645e;
-  font-size: 10.5px;
+  font-size: var(--text-body);
   line-height: 1.6;
 }
 .search-list li::before {
@@ -559,7 +559,7 @@ table.matrix {
   color: #35584b;
   background: #f8fbf8;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--text-detail);
   white-space: nowrap;
 }
 .search-fit {
@@ -573,13 +573,13 @@ table.matrix {
 }
 .search-fit b {
   color: #6a8075;
-  font-size: 7.5px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .14em;
 }
 .search-fit span {
   color: #53645e;
-  font-size: 10px;
+  font-size: var(--text-detail);
   line-height: 1.55;
 }
 .search-choose {
@@ -589,13 +589,13 @@ table.matrix {
   gap: 9px;
   flex-wrap: wrap;
   color: #6a8075;
-  font-size: 9.5px;
+  font-size: var(--text-detail);
   line-height: 1.5;
 }
 .search-choose span {
   color: #60766b;
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .14em;
 }
@@ -616,7 +616,7 @@ table.matrix {
 .search-decision span {
   display: block;
   color: #6a8075;
-  font-size: 9.5px;
+  font-size: var(--text-detail);
   line-height: 1.45;
 }
 .search-decision strong {
@@ -628,7 +628,7 @@ table.matrix {
   color: #8a5a3a;
   background: #fbf4ef;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--text-detail);
   font-weight: 700;
 }
 .search-decision strong.is-tg {
@@ -652,7 +652,7 @@ table.matrix {
 .search-int-kicker {
   color: #60766b;
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .16em;
 }
@@ -666,7 +666,7 @@ table.matrix {
 .search-integration p {
   margin: 0;
   color: #5c6e67;
-  font-size: 10px;
+  font-size: var(--text-body);
   line-height: 1.65;
 }
 .search-checklist {
@@ -692,19 +692,19 @@ table.matrix {
   color: #3f6f60;
   background: #f4faf7;
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: var(--text-label);
   font-weight: 800;
 }
 .search-checklist strong {
   display: block;
   color: #2d433d;
-  font-size: 10.5px;
+  font-size: var(--text-body);
   font-weight: 720;
 }
 .search-checklist p {
   margin: 3px 0 0;
   color: #63756d;
-  font-size: 10px;
+  font-size: var(--text-body);
   line-height: 1.62;
 }
 .search-footnote {
@@ -713,7 +713,7 @@ table.matrix {
   padding-top: 12px;
   border-top: 1px solid #edf1ee;
   color: #72847b;
-  font-size: 9.5px;
+  font-size: var(--text-detail);
   line-height: 1.65;
 }
 
@@ -747,20 +747,20 @@ table.matrix {
   color: #47685d;
   background: #edf5f0;
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .12em;
 }
 .eco-card h3 {
   margin: 9px 0 5px;
   color: #2d433d;
-  font-size: 14.5px;
+  font-size: var(--text-card-title);
   letter-spacing: -.02em;
 }
 .eco-card > p {
   margin: 0 0 11px;
   color: #5c6e67;
-  font-size: 10.5px;
+  font-size: 13px;
   line-height: 1.65;
 }
 .eco-list {
@@ -783,7 +783,7 @@ table.matrix {
 .eco-list strong {
   min-width: 0;
   color: #2f4a42;
-  font-size: 10.5px;
+  font-size: var(--text-body);
   font-weight: 720;
   letter-spacing: -.005em;
 }
@@ -795,7 +795,7 @@ table.matrix {
   color: #45675a;
   background: #f7fbf8;
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: var(--text-label);
   font-weight: 700;
   line-height: 1.4;
   white-space: nowrap;
@@ -813,13 +813,13 @@ table.matrix {
 .eco-desc {
   grid-column: 1 / -1;
   color: #6a7c74;
-  font-size: 9.5px;
+  font-size: var(--text-body);
   line-height: 1.5;
 }
 .eco-note {
   margin: 13px 0 0;
   color: #6f8178;
-  font-size: 9.5px;
+  font-size: var(--text-detail);
   line-height: 1.65;
 }
 

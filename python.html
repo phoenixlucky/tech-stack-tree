@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#fafaf9">
     <meta name="description" content="Python 架构图谱：CPython 3.15.3 最新稳定版、源码到字节码的执行链路、对象与分代 GC、GIL 与自由线程构建、uv 打包，以及 Python Sidecar 与 MCP 的进程边界。">
-    <title>Python 架构图谱 · 3.15 最新版与运行时</title>
+    <title>Python 架构图谱 · Ethan Wilkins</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="python.css">
     <link rel="icon" href="assets/stack.svg">
@@ -22,7 +22,7 @@
         </a>
         <nav class="header-nav" aria-label="页面导航">
           <a class="header-link" href="index.html">技术栈总览</a>
-          <a class="header-link" href="overview-new.html">技术栈新</a>
+          <a class="header-link" href="overview-new.html">原生渲染</a>
           <a class="header-link" href="agent.html">Agent 架构</a>
           <a class="header-link" href="mcp.html">MCP 架构</a>
           <a class="header-link is-current" href="python.html" aria-current="page">Python 架构</a>
@@ -37,12 +37,12 @@
 
       <main id="top">
         <section class="intro" aria-labelledby="page-title">
-          <p class="eyebrow">PYTHON BLUEPRINT <span class="eyebrow-line"></span> 04 / 06</p>
+          <p class="eyebrow">PYTHON BLUEPRINT <span class="eyebrow-line"></span> 05 / 07</p>
           <div class="intro-row">
             <div class="intro-main">
               <h1 id="page-title">Python <span>架构图谱</span></h1>
-              <p class="intro-copy">从源码到字节码，从引用计数到分代 GC，从 GIL 到自由线程构建，再到 uv 锁定的运行时与 MCP Sidecar 的进程边界——把解释器内部和桌面应用集成放在同一张图上。</p>
-              <p class="version-note">最新稳定版 3.15.3 · 2026-12-08 发布 · 悬停或聚焦条目查看说明</p>
+              <p class="intro-copy">从源码编译到字节码执行，了解 CPython 如何管理内存与线程，再看桌面应用如何用 uv 锁定依赖，并通过 MCP 接入独立的 Python 进程。</p>
+              <p class="version-note">CPython 3.15.3 · 2026-12-08 发布 <span>悬停或聚焦条目查看说明</span></p>
             </div>
             <div class="intro-aside">
               <div class="version-pill"><span class="status-dot"></span> Python <strong class="versioned tech-tip" tabindex="0" aria-label="Python 3.15.3，当前最新稳定版。" data-tip="CPython 3.15.3：2026-12-08 发布的 3.15 系列补丁版，处于 bugfix 维护阶段。" data-package="python" data-version="3.15.3" data-package-name="Python" data-package-url="https://www.python.org/downloads/">3.15.3</strong> <span>Latest stable</span></div>
@@ -112,7 +112,7 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">LATEST RELEASE · 最新稳定版</p>
-                <h2 id="latest-title">3.15.3 是当前最新稳定版</h2>
+                <h2 id="latest-title">Python 3.15.3 的发布与维护周期</h2>
               </div>
               <p class="section-intro">Python 3.15 于 2026-10-09 首次发布；3.15.3 是 2026-12-08 的补丁版本，处于 bugfix 维护阶段，安全支持计划到 2031-10。</p>
             </div>
@@ -162,7 +162,7 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">RUNTIME LAYERS · 运行分层</p>
-                <h2 id="layers-title">从源码到对象：六层运行时</h2>
+                <h2 id="layers-title">CPython 运行时的六个层次</h2>
               </div>
               <p class="section-intro">上层决定语言体验，下层决定性能与兼容性。解释器版本、构建方式与扩展 ABI 必须一起锁定，单独升级 wheel 或 Python 都会留下隐患。</p>
             </div>
@@ -246,7 +246,7 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">3.15 HIGHLIGHTS · 版本变化</p>
-                <h2 id="changes-title">3.15 改变了什么</h2>
+                <h2 id="changes-title">Python 3.15 的主要变化</h2>
               </div>
               <p class="section-intro">这些变化同时影响启动速度、内存模型、可观测性和扩展分发。升级时不要只看语法特性，ABI 与构建选项同样会改变部署方式。</p>
             </div>
@@ -306,9 +306,9 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">CONCURRENCY · 并发与内存</p>
-                <h2 id="concurrency-title">GIL 还是自由线程，要先选构建</h2>
+                <h2 id="concurrency-title">GIL 与自由线程构建的选择</h2>
               </div>
-              <p class="section-intro">解释器构建不是部署细节，而是架构选择：它决定线程能否并行、扩展 ABI 是否兼容，以及线上剖析工具能否工作。</p>
+              <p class="section-intro">构建方式影响线程并行能力、扩展 ABI 兼容性和性能分析工具的可用性。</p>
             </div>
 
             <div class="py-split-grid">
@@ -355,9 +355,9 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">SIDECAR INTEGRATION · 进程边界</p>
-                <h2 id="sidecar-title">把 Python 放进独立进程，而不是嵌进 UI</h2>
+                <h2 id="sidecar-title">用独立进程运行 Python</h2>
               </div>
-              <p class="section-intro">桌面应用里的 Python 最适合做数据处理、评测与 MCP 工具服务：由 Rust 核心启动独立 Sidecar，通过 stdio 交换 JSON-RPC，崩溃和依赖都被关在进程边界内。</p>
+              <p class="section-intro">Rust 核心启动独立的 Python 进程，通过标准输入输出交换 JSON-RPC 消息。数据处理、评测与 MCP 工具服务都在该进程中运行。</p>
             </div>
 
             <div class="py-sidecar">
@@ -411,9 +411,9 @@ lazy from pathlib import Path</pre>
             <div class="section-head">
               <div>
                 <p class="section-kicker">ASSEMBLY PIPELINE · 装配管线</p>
-                <h2 id="pipeline-title">从一个 wheel 到一次可用调用</h2>
+                <h2 id="pipeline-title">从 wheel 打包到工具调用</h2>
               </div>
-              <p class="section-intro">Python 的部署问题很少出在语法，更多出在解释器、ABI、依赖和进程生命周期。把这条链路固定下来，升级才不会变成碰运气。</p>
+              <p class="section-intro">部署时需要同时管理解释器版本、扩展 ABI、依赖和进程生命周期，确保升级后的运行环境可复现。</p>
             </div>
 
             <ol class="pipeline-track pipeline-eight">
@@ -464,9 +464,9 @@ lazy from pathlib import Path</pre>
             <div class="section-head">
               <div>
                 <p class="section-kicker">FAILURE MODES · 失败模式</p>
-                <h2 id="risks-title">Python 集成最容易坏在哪里</h2>
+                <h2 id="risks-title">Python 集成的常见故障</h2>
               </div>
-              <p class="section-intro">下面这些问题通常不会在开发机上出现，而是在用户机器、CI 矩阵或长跑进程里暴露。提前为每一类留下检测点。</p>
+              <p class="section-intro">有些问题只在用户设备、不同的 CI 环境或长时间运行的进程中出现。下表列出对应的检测方法。</p>
             </div>
 
             <div class="matrix-wrap">
@@ -537,7 +537,7 @@ lazy from pathlib import Path</pre>
             <div class="section-head">
               <div>
                 <p class="section-kicker">GUARDRAILS · 三层护栏</p>
-                <h2 id="guards-title">运行时、打包、进程，各管一段</h2>
+                <h2 id="guards-title">运行时、打包与进程管理</h2>
               </div>
               <p class="section-intro">解释器决定能力边界，打包决定可复现性，进程决定故障隔离。三者都固定，Python 才不会成为桌面应用里的黑盒。</p>
             </div>
@@ -580,9 +580,9 @@ lazy from pathlib import Path</pre>
             <div class="section-head">
               <div>
                 <p class="section-kicker">DESIGN CHECKLIST · 落地清单</p>
-                <h2 id="checklist-title">把 Python 接进桌面应用前</h2>
+                <h2 id="checklist-title">Python 桌面集成检查清单</h2>
               </div>
-              <p class="section-intro">六个问题回答清楚，运行时与部署基本就稳了；回答不清，通常会在 ABI、编码或进程回收上付出代价。</p>
+              <p class="section-intro">部署前逐项核对解释器、扩展 ABI、字符编码和进程回收方式。</p>
             </div>
             <div class="check-grid">
               <article class="check-card tech-tip" tabindex="0" data-tip="解释器版本与构建方式是否固定：3.15.3 的默认 GIL 构建还是 free-threaded 构建，决定线程模型与 wheel 选择。">
@@ -627,7 +627,7 @@ lazy from pathlib import Path</pre>
 
       <footer class="site-footer">
         <span>ETHAN WILKINS · PYTHON ARCHITECTURE</span>
-        <span class="footer-links"><a href="index.html">← 技术栈总览</a> <b>×</b> <a href="agent.html">Agent 架构</a> <b>×</b> <a href="mcp.html">MCP 架构</a> <b>×</b> <a href="x.html">X 架构</a> <b>×</b> <a href="native.html">Native 3.0</a> <b>×</b> <a href="https://docs.python.org/3.15/whatsnew/3.15.html" target="_blank" rel="noopener noreferrer">Python 3.15 新特性 ↗</a></span>
+        <span class="footer-links"><a href="index.html">技术栈总览</a> <a href="overview-new.html">原生渲染</a> <a href="agent.html">Agent 架构</a> <a href="mcp.html">MCP 架构</a> <a href="x.html">X 架构</a> <a href="native.html">Native 3.0</a> <a href="https://docs.python.org/3.15/whatsnew/3.15.html" target="_blank" rel="noopener noreferrer">Python 3.15 新特性 ↗</a></span>
       </footer>
     </div>
   </body>

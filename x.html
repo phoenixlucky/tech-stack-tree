@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#fafaf9">
     <meta name="description" content="X Web 架构图谱：旧版 React Native for Web 客户端渲染与新版流式 SSR 对比，三类访客路由、四项变化、api.x.com 接口迁移，以及 22 秒到 2.7 秒的实验室口径和静态预渲染对照。">
-    <title>X Web 架构图谱 · 流式 SSR、接口迁移与 2.7 秒</title>
+    <title>X Web 架构图谱 · Ethan Wilkins</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="x.css">
     <link rel="icon" href="assets/stack.svg">
@@ -21,7 +21,7 @@
         </a>
         <nav class="header-nav" aria-label="页面导航">
           <a class="header-link" href="index.html">技术栈总览</a>
-          <a class="header-link" href="overview-new.html">技术栈新</a>
+          <a class="header-link" href="overview-new.html">原生渲染</a>
           <a class="header-link" href="agent.html">Agent 架构</a>
           <a class="header-link" href="mcp.html">MCP 架构</a>
           <a class="header-link" href="python.html">Python 架构</a>
@@ -36,12 +36,12 @@
 
       <main id="top">
         <section class="intro" aria-labelledby="page-title">
-          <p class="eyebrow">X WEB BLUEPRINT <span class="eyebrow-line"></span> 05 / 06</p>
+          <p class="eyebrow">X WEB BLUEPRINT <span class="eyebrow-line"></span> 06 / 07</p>
           <div class="intro-row">
             <div class="intro-main">
               <h1 id="page-title">X Web <span>架构图谱</span></h1>
-              <p class="intro-copy">旧版用 React Native for Web 在浏览器里现拼页面；新版把渲染搬到服务端，换掉路由体系，并把接口迁到 api.x.com。官方称慢网下个人主页首帖从 22 秒降到 2.7 秒——拆开口径，再看静态预渲染为什么同样成立。</p>
-              <p class="version-note">依据 X Engineering 2026-11-04《Rebuilding the global town square from scratch》· 悬停或聚焦条目查看说明</p>
+              <p class="intro-copy">X 将页面渲染迁到服务端，同时调整路由和 API。本文对照新旧架构，分析慢速网络下个人主页首帖显示时间从 22 秒降至 2.7 秒的测试条件。</p>
+              <p class="version-note">数据来源 · X Engineering，2026-11-04 <span>悬停或聚焦条目查看说明</span></p>
             </div>
             <div class="intro-aside">
               <div class="version-pill"><span class="status-dot"></span> X Web <strong>2026 rewrite</strong> <span>2026-11-04</span></div>
@@ -102,9 +102,9 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">ARCHITECTURE · 新版架构</p>
-                <h2 id="arch-title">一个渲染服务，三类访客，一个 API 域名</h2>
+                <h2 id="arch-title">三类访客如何共享渲染服务</h2>
               </div>
-              <p class="section-intro">旧版客户端、爬虫 SSR、预览机器人三套服务合并；普通用户拿流式 HTML 后水合，爬虫与预览机器人各取所需。</p>
+              <p class="section-intro">同一服务为普通用户发送可交互的流式页面，为爬虫返回完整 HTML，为预览机器人提供标题、描述和卡片图片。</p>
             </div>
 
             <div class="x-arch">
@@ -158,8 +158,8 @@
                   <em>独立 API 域名</em>
                 </div>
                 <div class="x-arch-nodes is-three">
-                  <div class="x-node is-data"><b><code>api.x.com/graphql/...</code></b>GraphQL 数据请求</div>
-                  <div class="x-node is-data"><b><code>api.x.com/1.1/...</code></b>REST 请求</div>
+                  <div class="x-node is-data"><b><code>api.x.com/<wbr>graphql/...</code></b>GraphQL 数据请求</div>
+                  <div class="x-node is-data"><b><code>api.x.com/<wbr>1.1/...</code></b>REST 请求</div>
                   <div class="x-node is-data"><b>旧前缀移除</b><code>/i/api</code> 与 <code>x.com</code> 同源解耦</div>
                 </div>
               </div>
@@ -172,7 +172,7 @@
                 <p class="section-kicker">FOUR CHANGES · 四项变化</p>
                 <h2 id="four-title">渲染、路由、接口与性能</h2>
               </div>
-              <p class="section-intro">四项变化各是一件事；分清官方确认与第三方观察，才不会把它们混成一句“前端已死”。</p>
+              <p class="section-intro">按渲染、路由、接口和性能分别梳理 X 官方披露的变化与第三方观察。</p>
             </div>
 
             <div class="x-card-grid">
@@ -238,9 +238,9 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">READ THE NUMBER · 数字口径</p>
-                <h2 id="number-title">22 秒到 2.7 秒，哪些是真收益，哪些是限定条件</h2>
+                <h2 id="number-title">从 22 秒到 2.7 秒的测试条件</h2>
               </div>
-              <p class="section-intro">官方测出来很快，和你用着难受，可以同时成立：前者是实验室里特定场景的首内容时间，后者是登录首页、灰度状态、扩展与交互的综合体感。</p>
+              <p class="section-intro">X 测量的是特定网络条件下个人主页首帖的显示时间。登录后的首页体验还受灰度发布、浏览器扩展和交互延迟等因素影响。</p>
             </div>
 
             <div class="x-metric-grid">
@@ -290,9 +290,9 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">COST SHIFT · 成本挪位</p>
-                <h2 id="frontend-title">“前端已死”是误读，成本只是挪了位置</h2>
+                <h2 id="frontend-title">服务端渲染如何改变前端职责</h2>
               </div>
-              <p class="section-intro">真正的提速来自架构调整，不是把页面丢给服务端。前端工作从“拼页面”转向“设计首屏到达与接管的过程”。</p>
+              <p class="section-intro">服务端生成首屏 HTML 后，前端仍需安排资源加载、流式内容展示和交互接管的时机。</p>
             </div>
 
             <div class="x-shift-grid">
@@ -318,9 +318,9 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">STATIC PRERENDER · 对照本站</p>
-                <h2 id="static-title">对照 phoenixlucky.github.io：构建时预渲染</h2>
+                <h2 id="static-title">构建时预渲染与请求时渲染</h2>
               </div>
-              <p class="section-intro">同一个第一性原则：把用户最想看到的内容放进第一次响应。区别只在时机——X 在请求时现拼，本站的内容在构建时就已确定。</p>
+              <p class="section-intro">两种方案都让浏览器在首次响应中收到主要内容。X 在请求到达时生成页面，phoenixlucky.github.io 则在构建时生成静态 HTML。</p>
             </div>
 
             <div class="x-static-flow" aria-label="phoenixlucky.github.io 静态站点架构">
@@ -400,9 +400,9 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">DESIGN CHECKLIST · 决策清单</p>
-                <h2 id="checklist-title">判断自己的项目要不要上 SSR</h2>
+                <h2 id="checklist-title">如何判断项目是否需要 SSR</h2>
               </div>
-              <p class="section-intro">六个问题回答清楚，方向基本就稳；回答不清，通常会在首字节、水合或灰度切换上付出代价。</p>
+              <p class="section-intro">结合首字节时间、页面交互和灰度发布成本，评估服务端渲染是否适合当前项目。</p>
             </div>
             <div class="check-grid">
               <article class="check-card tech-tip" tabindex="0" data-tip="普通读者、首次访问者、搜索引擎、链接预览机器人、登录老用户，各自最需要看到什么？">
@@ -460,7 +460,7 @@
 
       <footer class="site-footer">
         <span>ETHAN WILKINS · X WEB ARCHITECTURE</span>
-        <span class="footer-links"><a href="index.html">← 技术栈总览</a> <b>×</b> <a href="agent.html">Agent 架构</a> <b>×</b> <a href="mcp.html">MCP 架构</a> <b>×</b> <a href="python.html">Python 架构</a> <b>×</b> <a href="native.html">Native 3.0</a> <b>×</b> <a href="https://blog.x.com/en/engineering/rebuilding-the-global-town-square-from-scratch" target="_blank" rel="noopener noreferrer">X Engineering ↗</a></span>
+        <span class="footer-links"><a href="index.html">技术栈总览</a> <a href="overview-new.html">原生渲染</a> <a href="agent.html">Agent 架构</a> <a href="mcp.html">MCP 架构</a> <a href="python.html">Python 架构</a> <a href="native.html">Native 3.0</a> <a href="https://blog.x.com/en/engineering/rebuilding-the-global-town-square-from-scratch" target="_blank" rel="noopener noreferrer">X Engineering ↗</a></span>
       </footer>
     </div>
   </body>

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#fafaf9">
     <meta name="description" content="Agent 架构图谱：从 CLI、TUI、桌面端与 API 入口，到会话循环、上下文装配、模型调用，以及 MCP、Skill、插件、Agent、命令、工具与权限策略的完整扩展架构。">
-    <title>Agent 架构图谱 · 扩展面与运行时</title>
+    <title>Agent 架构图谱 · Ethan Wilkins</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="agent.css">
     <link rel="icon" href="assets/stack.svg">
@@ -21,7 +21,7 @@
         </a>
         <nav class="header-nav" aria-label="页面导航">
           <a class="header-link" href="index.html">技术栈总览</a>
-          <a class="header-link" href="overview-new.html">技术栈新</a>
+          <a class="header-link" href="overview-new.html">原生渲染</a>
           <a class="header-link is-current" href="agent.html" aria-current="page">Agent 架构</a>
           <a class="header-link" href="mcp.html">MCP 架构</a>
           <a class="header-link" href="python.html">Python 架构</a>
@@ -36,12 +36,12 @@
 
       <main id="top">
         <section class="intro" aria-labelledby="page-title">
-          <p class="eyebrow">AGENT BLUEPRINT <span class="eyebrow-line"></span> 02 / 06</p>
+          <p class="eyebrow">AGENT BLUEPRINT <span class="eyebrow-line"></span> 03 / 07</p>
           <div class="intro-row">
             <div class="intro-main">
               <h1 id="page-title">Agent <span>架构图谱</span></h1>
-              <p class="intro-copy">从终端、桌面端和 API 入口，到一个回合的上下文装配与模型调用，再到 MCP、Skill、插件、Agent、命令、工具与策略——把 Agent 的运行时、扩展面和硬边界放在同一张图上。</p>
-              <p class="version-note">以 OpenCode V2 为参照实现 · 悬停或聚焦条目查看说明</p>
+              <p class="intro-copy">跟随一次用户请求，了解 Agent 如何组装上下文、调用模型和执行工具，再比较 MCP、Skill 与插件的接入方式和权限边界。</p>
+              <p class="version-note">参考实现 · OpenCode V2 <span>悬停或聚焦条目查看说明</span></p>
             </div>
             <div class="intro-aside">
               <div class="version-pill"><span class="status-dot"></span> Agent Runtime <strong>Client ↔ Server</strong> <span>V2</span></div>
@@ -114,7 +114,7 @@
                 <p class="section-kicker">RUNTIME LAYERS · 运行分层</p>
                 <h2 id="layers-title">六层运行栈</h2>
               </div>
-              <p class="section-intro">上层改变交互方式，下层改变能力边界。扩展不是旁挂脚本，而是进入同一套会话、权限与上下文预算。</p>
+              <p class="section-intro">从接收用户输入到调用工具，六层运行栈共享会话状态、权限规则和上下文预算。</p>
             </div>
 
             <div class="layer-stack">
@@ -122,7 +122,7 @@
                 <span class="layer-index">L1</span>
                 <div class="layer-info">
                   <span class="layer-kicker">CLIENT SURFACE</span>
-                  <h2>接入层</h2>
+                  <h3>接入层</h3>
                   <p>把用户意图送进来，把流式状态送出去。</p>
                 </div>
                 <ul class="layer-items">
@@ -140,7 +140,7 @@
                 <span class="layer-index">L2</span>
                 <div class="layer-info">
                   <span class="layer-kicker">SESSION &amp; CONTEXT</span>
-                  <h2>会话层</h2>
+                  <h3>会话层</h3>
                   <p>会话持久化，上下文按步重建。</p>
                 </div>
                 <ul class="layer-items">
@@ -158,7 +158,7 @@
                 <span class="layer-index">L3</span>
                 <div class="layer-info">
                   <span class="layer-kicker">MODEL RUNTIME</span>
-                  <h2>推理层</h2>
+                  <h3>推理层</h3>
                   <p>选择模型，组装请求，管理失败与成本。</p>
                 </div>
                 <ul class="layer-items">
@@ -176,7 +176,7 @@
                 <span class="layer-index">L4</span>
                 <div class="layer-info">
                   <span class="layer-kicker">CAPABILITY</span>
-                  <h2>能力层</h2>
+                  <h3>能力层</h3>
                   <p>动作、知识与角色，最终收敛为工具清单。</p>
                 </div>
                 <ul class="layer-items">
@@ -193,7 +193,7 @@
                 <span class="layer-index">L5</span>
                 <div class="layer-info">
                   <span class="layer-kicker">EXTENSION &amp; CONTROL</span>
-                  <h2>扩展与控制层</h2>
+                  <h3>扩展与控制层</h3>
                   <p>开放扩展点，同时保留不可绕过的边界。</p>
                 </div>
                 <ul class="layer-items">
@@ -211,7 +211,7 @@
                 <span class="layer-index">L6</span>
                 <div class="layer-info">
                   <span class="layer-kicker">CODE INTELLIGENCE</span>
-                  <h2>工程层</h2>
+                  <h3>工程层</h3>
                   <p>让模型理解代码，也让改动可验证、可回滚。</p>
                 </div>
                 <ul class="layer-items">
@@ -232,9 +232,9 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">EXTENSION SURFACES · 扩展面</p>
-                <h2 id="extensions-title">六种把能力接进 Agent 的方式</h2>
+                <h2 id="extensions-title">Agent 的六种扩展方式</h2>
               </div>
-              <p class="section-intro">按“协议、知识、代码、角色、入口、底座”拆分。每种扩展进入上下文的方式、执行位置和治理手段都不同。</p>
+              <p class="section-intro">比较六种扩展如何进入上下文、在哪里执行，以及由谁控制权限。</p>
             </div>
             <p class="extension-caption">一句话区分：MCP 接外部系统，Skill 教方法，Plugin 改运行时，Agent 换角色，Command 固化入口，Tool / Model 提供底座。</p>
 
@@ -244,14 +244,14 @@
                   <span class="branch-index">01</span>
                   <div>
                     <p class="branch-kicker">PROTOCOL · 外部能力</p>
-                    <h2 id="mcp-title">MCP</h2>
+                    <h3 id="mcp-title">MCP</h3>
                     <p class="branch-description">用一个协议接入外部工具、提示、资源与指令，不把每家集成都写进 Agent 核心。</p>
                   </div>
                   <span class="branch-glyph glyph-mcp" aria-hidden="true">MCP</span>
                 </div>
                 <div class="module-list">
                   <section class="module">
-                    <h3>连接与传输</h3>
+                    <h4>连接与传输</h4>
                     <ul class="tag-list">
                       <li class="tech-tip" tabindex="0" data-tip="本地 MCP server 由 Agent 作为子进程启动，通过 stdin/stdout 交换 JSON-RPC。">Local · stdio</li>
                       <li class="tech-tip" tabindex="0" data-tip="远程 MCP server 使用 Streamable HTTP；URL 必须是绝对地址。">Remote · Streamable HTTP</li>
@@ -262,7 +262,7 @@
                     </ul>
                   </section>
                   <section class="module">
-                    <h3>暴露的能力</h3>
+                    <h4>暴露的能力</h4>
                     <ul class="tag-list">
                       <li class="tech-tip" tabindex="0" data-tip="MCP tools 以 <server>_<tool> 命名，默认在 Code Mode 中按 server 命名空间分组。">Tools</li>
                       <li class="tech-tip" tabindex="0" data-tip="MCP prompts 注册为 /<server>:<prompt> 命令，参数按顺序填充。">Prompts → 命令</li>
@@ -273,7 +273,7 @@
                     </ul>
                   </section>
                   <section class="module">
-                    <h3>身份与边界</h3>
+                    <h4>身份与边界</h4>
                     <ul class="tag-list">
                       <li>OAuth + PKCE</li>
                       <li class="tech-tip" tabindex="0" data-tip="客户端注册依次尝试预注册 client_id、CIMD 与动态客户端注册（DCR）。">CIMD / DCR / 预注册</li>
@@ -285,7 +285,7 @@
                     </ul>
                   </section>
                   <section class="module module-compact">
-                    <h3>装配位置</h3>
+                    <h4>装配位置</h4>
                     <p>mcp.servers 配置 → 生命周期连接 → 工具目录 → 模型可见清单；远程凭据存放于配置之外。</p>
                     <p class="module-note"><a class="module-link" href="mcp.html">深入 MCP 协议与 Code Mode →</a></p>
                   </section>
@@ -297,14 +297,14 @@
                   <span class="branch-index">02</span>
                   <div>
                     <p class="branch-kicker">KNOWLEDGE · 任务方法</p>
-                    <h2 id="skill-title">Skill</h2>
+                    <h3 id="skill-title">Skill</h3>
                     <p class="branch-description">把“这类任务该怎么做”写进可发现、按需加载的知识包，而不是常驻每一次提示。</p>
                   </div>
                   <span class="branch-glyph glyph-skill" aria-hidden="true">SK</span>
                 </div>
                 <div class="module-list">
                   <section class="module">
-                    <h3>包结构</h3>
+                    <h4>包结构</h4>
                     <ul class="tag-list">
                       <li class="tech-tip" tabindex="0" data-tip="目录式 Skill 以 SKILL.md 为入口，脚本、参考资料和模板放在同目录下。">SKILL.md</li>
                       <li>YAML frontmatter</li>
@@ -316,7 +316,7 @@
                     </ul>
                   </section>
                   <section class="module">
-                    <h3>发现来源</h3>
+                    <h4>发现来源</h4>
                     <ul class="tag-list">
                       <li>.opencode/skills</li>
                       <li>~/.config/opencode/skills</li>
@@ -328,7 +328,7 @@
                     </ul>
                   </section>
                   <section class="module">
-                    <h3>渐进披露</h3>
+                    <h4>渐进披露</h4>
                     <ul class="tag-list">
                       <li class="tech-tip" tabindex="0" data-tip="每一步只向模型展示允许且有 description 的 skill 的 ID、名称和摘要，不加载正文。">描述先广告</li>
                       <li class="tech-tip" tabindex="0" data-tip="模型调用 skill 工具并传入精确 ID 后，正文才被注入对话。">skill 工具加载</li>
@@ -339,7 +339,7 @@
                     </ul>
                   </section>
                   <section class="module">
-                    <h3>选择与权限</h3>
+                    <h4>选择与权限</h4>
                     <ul class="tag-list">
                       <li>ID 由路径决定</li>
                       <li>同名后者覆盖</li>
@@ -358,14 +358,14 @@
                   <span class="branch-index">03</span>
                   <div>
                     <p class="branch-kicker">CODE · 深度扩展</p>
-                    <h2 id="plugin-title">Plugin</h2>
+                    <h3 id="plugin-title">Plugin</h3>
                     <p class="branch-description">用代码注册工具、变换注册表、拦截请求与生命周期事件，覆盖 Server、TUI、GUI 与 RPC 四类部件。</p>
                   </div>
                   <span class="branch-glyph glyph-plugin" aria-hidden="true">PL</span>
                 </div>
                 <div class="module-list">
                   <section class="module">
-                    <h3>四类部件</h3>
+                    <h4>四类部件</h4>
                     <ul class="tag-list">
                       <li class="tech-tip" tabindex="0" data-tip="Server 部件运行在 Agent 服务端，是工具、钩子、集成、命令和 Agent 的主要扩展点。">Server</li>
                       <li>TUI</li>
@@ -374,7 +374,7 @@
                     </ul>
                   </section>
                   <section class="module">
-                    <h3>可注册与变换的域</h3>
+                    <h4>可注册与变换的域</h4>
                     <ul class="tag-list">
                       <li>Tools</li>
                       <li>Agents</li>
@@ -390,7 +390,7 @@
                     </ul>
                   </section>
                   <section class="module">
-                    <h3>生命周期与钩子</h3>
+                    <h4>生命周期与钩子</h4>
                     <ul class="tag-list">
                       <li>setup / cleanup</li>
                       <li class="tech-tip" tabindex="0" data-tip="prompt 钩子在附件和 skill 解析前改写用户输入，可脱敏、补附件或改为排队投递。">prompt</li>
@@ -402,7 +402,7 @@
                     </ul>
                   </section>
                   <section class="module">
-                    <h3>加载与治理</h3>
+                    <h4>加载与治理</h4>
                     <ul class="tag-list">
                       <li>npm / git / local</li>
                       <li>.opencode/plugins</li>
@@ -421,14 +421,14 @@
                   <span class="branch-index">04</span>
                   <div>
                     <p class="branch-kicker">ROLE · 角色与委派</p>
-                    <h2 id="agent-title">Agent</h2>
+                    <h3 id="agent-title">Agent</h3>
                     <p class="branch-description">把系统提示、模型偏好、权限和运行模式打包成一个可选择的角色，也可以作为子代理并行工作。</p>
                   </div>
                   <span class="branch-glyph glyph-agent" aria-hidden="true">AG</span>
                 </div>
                 <div class="module-list">
                   <section class="module">
-                    <h3>定义载体</h3>
+                    <h4>定义载体</h4>
                     <ul class="tag-list">
                       <li>.opencode/agents/*.md</li>
                       <li>~/.config/opencode/agents</li>
@@ -438,7 +438,7 @@
                     </ul>
                   </section>
                   <section class="module">
-                    <h3>角色配方</h3>
+                    <h4>角色配方</h4>
                     <ul class="tag-list">
                       <li>model#variant</li>
                       <li>permissions</li>
@@ -449,7 +449,7 @@
                     </ul>
                   </section>
                   <section class="module">
-                    <h3>模式与内置角色</h3>
+                    <h4>模式与内置角色</h4>
                     <ul class="tag-list">
                       <li>primary</li>
                       <li>subagent</li>
@@ -460,7 +460,7 @@
                     </ul>
                   </section>
                   <section class="module">
-                    <h3>并行委派</h3>
+                    <h4>并行委派</h4>
                     <ul class="tag-list">
                       <li>subagent 工具</li>
                       <li class="tech-tip" tabindex="0" data-tip="子代理在独立子会话中以全新上下文运行，后台执行并在空闲时回报父会话。">独立子会话</li>
@@ -479,14 +479,14 @@
                   <span class="branch-index">05</span>
                   <div>
                     <p class="branch-kicker">ENTRY · 提示入口</p>
-                    <h2 id="command-title">Command</h2>
+                    <h3 id="command-title">Command</h3>
                     <p class="branch-description">把高频任务固化为 /name 入口，带参数、预设角色与模型，减少每次重复描述。</p>
                   </div>
                   <span class="branch-glyph glyph-command" aria-hidden="true">/</span>
                 </div>
                 <div class="module-list">
                   <section class="module">
-                    <h3>载体与命名</h3>
+                    <h4>载体与命名</h4>
                     <ul class="tag-list">
                       <li>.opencode/commands/*.md</li>
                       <li>~/.config/opencode/commands</li>
@@ -497,7 +497,7 @@
                     </ul>
                   </section>
                   <section class="module">
-                    <h3>参数展开</h3>
+                    <h4>参数展开</h4>
                     <ul class="tag-list">
                       <li>$ARGUMENTS</li>
                       <li>$1 … $n</li>
@@ -507,7 +507,7 @@
                     </ul>
                   </section>
                   <section class="module">
-                    <h3>提交前预执行</h3>
+                    <h4>提交前预执行</h4>
                     <ul class="tag-list">
                       <li class="tech-tip" tabindex="0" data-tip="以 ! 加反引号包裹的 shell 块会在提示提交前执行，并把输出插入模板。">!`shell` 块</li>
                       <li>输出插入提示</li>
@@ -516,7 +516,7 @@
                     </ul>
                   </section>
                   <section class="module">
-                    <h3>执行语义</h3>
+                    <h4>执行语义</h4>
                     <ul class="tag-list">
                       <li>agent 切换</li>
                       <li>model 覆写</li>
@@ -535,14 +535,14 @@
                   <span class="branch-index">06</span>
                   <div>
                     <p class="branch-kicker">SUBSTRATE · 工具与模型</p>
-                    <h2 id="tool-title">Tool &amp; Model</h2>
+                    <h3 id="tool-title">Tool &amp; Model</h3>
                     <p class="branch-description">内置工具提供最小可用的手脚，Code Mode 负责编排，Provider / Model 提供推理底座。</p>
                   </div>
                   <span class="branch-glyph glyph-tool" aria-hidden="true">T</span>
                 </div>
                 <div class="module-list">
                   <section class="module">
-                    <h3>内置工具</h3>
+                    <h4>内置工具</h4>
                     <ul class="tag-list">
                       <li>read / glob / grep</li>
                       <li>edit / write / patch</li>
@@ -555,7 +555,7 @@
                     </ul>
                   </section>
                   <section class="module">
-                    <h3>结果与交互</h3>
+                    <h4>结果与交互</h4>
                     <ul class="tag-list">
                       <li>tool_output 上限</li>
                       <li>超长输出落盘</li>
@@ -567,7 +567,7 @@
                     </ul>
                   </section>
                   <section class="module">
-                    <h3>Code Mode</h3>
+                    <h4>Code Mode</h4>
                     <ul class="tag-list">
                       <li class="tech-tip" tabindex="0" data-tip="execute 在受限 JavaScript 运行时中调用工具目录，适合并行独立调用与结果加工。">execute JS</li>
                       <li>并行调用</li>
@@ -578,7 +578,7 @@
                     </ul>
                   </section>
                   <section class="module">
-                    <h3>模型底座</h3>
+                    <h4>模型底座</h4>
                     <ul class="tag-list">
                       <li>provider/model#variant</li>
                       <li>OpenAI-compatible</li>
@@ -601,7 +601,7 @@
                 <p class="section-kicker">SEARCH STACK · 代码搜索</p>
                 <h2 id="search-title">grep 工具背后的两条搜索路径</h2>
               </div>
-              <p class="section-intro">同一个 grep 工具契约，底层可以是无索引全量扫描，也可以是三元索引加常驻服务。结果语义一致，成本与新鲜度不同。</p>
+              <p class="section-intro">ripgrep 直接扫描文件，tgrep 使用三元索引和常驻服务。两者提供相同的搜索接口，成本和索引更新方式各有不同。</p>
             </div>
 
             <div class="search-grid">
@@ -708,7 +708,7 @@
                 <p class="section-kicker">ASSEMBLY PIPELINE · 装配管线</p>
                 <h2 id="assembly-title">从磁盘配置到一次模型请求</h2>
               </div>
-              <p class="section-intro">扩展不是启动时静态拼好的。配置、注册表与上下文在每个会话、每个模型步骤持续重算。</p>
+              <p class="section-intro">每次会话和模型调用都需要根据最新配置、扩展注册表与上下文，确定可用的能力。</p>
             </div>
             <ol class="pipeline-track pipeline-five">
               <li class="pipeline-stage tech-tip" tabindex="0" data-tip="配置从低到高合并：全局、项目、更近目录、系统与托管配置；策略的优先级方向相反。">
@@ -743,9 +743,9 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">GUARDRAILS · 权限与策略</p>
-                <h2 id="guards-title">两套规则，两个方向</h2>
+                <h2 id="guards-title">工具权限与组织策略</h2>
               </div>
-              <p class="section-intro">Permissions 面向 Agent 的工具使用，可以询问；Policies 面向组织与机器边界，只收紧、不弹窗。</p>
+              <p class="section-intro">Permissions 决定 Agent 使用工具时是否需要用户确认。Policies 在组织或设备层面限制操作，用户无法通过弹窗放宽限制。</p>
             </div>
             <div class="guard-grid">
               <article class="guard-card">
@@ -792,7 +792,7 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">CLIENTS &amp; CLI · 入口</p>
-                <h2 id="surfaces-title">同一个服务，六种进入方式</h2>
+                <h2 id="surfaces-title">同一服务的六种接入方式</h2>
               </div>
               <p class="section-intro">TUI、桌面端、Web、API、ACP 与 SDK 共享后台服务；CLI 既启动界面，也管理扩展与生命周期。</p>
             </div>
@@ -893,7 +893,7 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">REQUEST LIFECYCLE · 请求生命周期</p>
-                <h2 id="request-title">一次输入如何走完全程</h2>
+                <h2 id="request-title">从用户输入到模型响应</h2>
               </div>
               <p class="section-intro">每一步都可能被插件、权限或策略改变；模型只看到最终装配出的快照。</p>
             </div>
@@ -945,9 +945,9 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">COMPARISON · 选型对照</p>
-                <h2 id="matrix-title">该用哪一种扩展</h2>
+                <h2 id="matrix-title">扩展方式对比</h2>
               </div>
-              <p class="section-intro">先判断“要接系统、教方法、改运行时、换角色还是固化入口”，再选择载体与治理方式。</p>
+              <p class="section-intro">根据接入外部系统、传递操作方法、修改运行时或复用命令等需求，选择对应的扩展方式。</p>
             </div>
             <div class="matrix-wrap">
               <table class="matrix">
@@ -1035,7 +1035,7 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">ECOSYSTEM · 相关项目与软件</p>
-                <h2 id="ecosystem-title">这张图之外的相关生态</h2>
+                <h2 id="ecosystem-title">Agent 生态与相关项目</h2>
               </div>
               <p class="section-intro">按角色列出可对照的 Agent 运行时、编辑器、框架、协议、模型网关与 MCP 服务；版本为公开包或稳定发布渠道的快照。</p>
             </div>
@@ -1401,7 +1401,7 @@
             <div class="section-head">
               <div>
                 <p class="section-kicker">CROSS-CUTTING · 设计取舍</p>
-                <h2 id="tradeoffs-title">六个贯穿所有扩展的约束</h2>
+                <h2 id="tradeoffs-title">扩展设计的六项约束</h2>
               </div>
               <p class="section-intro">扩展点越多，越需要把上下文、信任、重载与可复现性当作一等约束。</p>
             </div>
@@ -1443,7 +1443,7 @@
 
       <footer class="site-footer">
         <span>ETHAN WILKINS · AGENT ARCHITECTURE</span>
-        <span class="footer-links"><a href="index.html">← 技术栈总览</a> <b>×</b> <a href="mcp.html">MCP 架构 →</a> <b>×</b> <a href="python.html">Python 架构 →</a> <b>×</b> <a href="x.html">X 架构 →</a> <b>×</b> <a href="native.html">Native 3.0 →</a> <b>×</b> <a href="https://opencode.ai/docs/" target="_blank" rel="noopener noreferrer">OpenCode V2 文档 ↗</a></span>
+        <span class="footer-links"><a href="index.html">技术栈总览</a> <a href="overview-new.html">原生渲染</a> <a href="mcp.html">MCP 架构</a> <a href="python.html">Python 架构</a> <a href="x.html">X 架构</a> <a href="native.html">Native 3.0</a> <a href="https://opencode.ai/docs/" target="_blank" rel="noopener noreferrer">OpenCode V2 文档 ↗</a></span>
       </footer>
     </div>
   </body>

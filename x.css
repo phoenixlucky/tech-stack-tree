@@ -26,7 +26,7 @@
   color: #8a5a3e;
   background: #fdf7f2;
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .1em;
 }
@@ -71,7 +71,7 @@
 .x-arch-label span {
   color: #6a8075;
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .13em;
 }
@@ -82,7 +82,7 @@
 }
 .x-arch-label em {
   color: #7a8c83;
-  font-size: 8.5px;
+  font-size: var(--text-detail);
   font-style: normal;
   line-height: 1.45;
 }
@@ -99,14 +99,14 @@
   border-radius: 9px;
   color: #5c6e67;
   background: #fff;
-  font-size: 9px;
+  font-size: var(--text-detail);
   line-height: 1.5;
 }
 .x-node b {
   display: block;
   margin-bottom: 2px;
   color: #2f4f5c;
-  font-size: 10px;
+  font-size: var(--text-detail);
   font-weight: 720;
 }
 .x-node.is-data {
@@ -127,8 +127,8 @@
   color: #355b68;
   background: #f7fbfc;
   font-family: var(--font-mono);
-  font-size: 9px;
-  white-space: nowrap;
+  font-size: var(--text-detail);
+  box-decoration-break: clone;
 }
 .x-arch-arrow {
   display: grid;
@@ -156,7 +156,7 @@
   display: block;
   color: #5d7f8b;
   font-family: var(--font-mono);
-  font-size: 7px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .12em;
 }
@@ -164,13 +164,13 @@
   display: block;
   margin-top: 3px;
   color: #2e5a69;
-  font-size: 10px;
+  font-size: var(--text-detail);
   letter-spacing: -.01em;
 }
 .x-stream p {
   margin: 3px 0 0;
   color: #5c6e67;
-  font-size: 9px;
+  font-size: var(--text-detail);
   line-height: 1.5;
 }
 
@@ -222,14 +222,14 @@
 .x-card-index {
   color: #7c9188;
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .08em;
 }
 .x-card-kicker {
   color: var(--accent);
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .12em;
   text-align: right;
@@ -237,13 +237,13 @@
 .x-card h3 {
   margin: 6px 0 5px;
   color: #2d433d;
-  font-size: 14.5px;
+  font-size: var(--text-card-title);
   letter-spacing: -.02em;
 }
 .x-card > p {
   margin: 0;
   color: #5c6e67;
-  font-size: 10px;
+  font-size: var(--text-body);
   line-height: 1.65;
 }
 .x-list {
@@ -257,7 +257,7 @@
   position: relative;
   padding-left: 11px;
   color: #53665d;
-  font-size: 9.5px;
+  font-size: var(--text-body);
   line-height: 1.55;
 }
 .x-list li::before {
@@ -279,7 +279,7 @@
   border-radius: 8px;
   color: #6a5c46;
   background: #fdfaf4;
-  font-size: 9px;
+  font-size: var(--text-detail);
   line-height: 1.55;
 }
 .x-note b { color: #584a36; }
@@ -312,7 +312,7 @@
   display: block;
   color: #6a8075;
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .12em;
 }
@@ -341,7 +341,7 @@
 .x-metric p {
   margin: 6px 0 0;
   color: #5c6e67;
-  font-size: 9px;
+  font-size: var(--text-detail);
   line-height: 1.55;
 }
 
@@ -370,7 +370,7 @@
   color: #4a6a5e;
   background: #edf5f0;
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .1em;
 }
@@ -379,7 +379,7 @@
 .x-verdict p {
   margin: 7px 0 0;
   color: #5c6e67;
-  font-size: 9.5px;
+  font-size: var(--text-body);
   line-height: 1.6;
 }
 
@@ -403,13 +403,13 @@
 .x-callout h3 {
   margin: 0 0 4px;
   color: #2d433d;
-  font-size: 12.5px;
+  font-size: var(--text-card-title);
   letter-spacing: -.015em;
 }
 .x-callout p {
   margin: 0;
   color: #5c6e67;
-  font-size: 10px;
+  font-size: var(--text-body);
   line-height: 1.65;
 }
 .x-callout p + p { margin-top: 5px; }
@@ -436,20 +436,20 @@
   color: #47685d;
   background: #edf5f0;
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .1em;
 }
 .x-shift h3 {
   margin: 7px 0 4px;
   color: #2d433d;
-  font-size: 13px;
+  font-size: var(--text-card-title);
   letter-spacing: -.015em;
 }
 .x-shift p {
   margin: 0;
   color: #5c6e67;
-  font-size: 9.5px;
+  font-size: var(--text-body);
   line-height: 1.6;
 }
 .x-shift strong {
@@ -480,7 +480,7 @@
   display: block;
   color: #6a8075;
   font-family: var(--font-mono);
-  font-size: 7px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .12em;
 }
@@ -496,7 +496,7 @@
 .x-flow-node p {
   margin: 3px 0 0;
   color: #5c6e67;
-  font-size: 9px;
+  font-size: var(--text-body);
   line-height: 1.5;
 }
 .x-flow-node::after {
@@ -512,7 +512,7 @@
 .x-static-caption {
   margin: 0 0 10px;
   color: #6a7c74;
-  font-size: 9px;
+  font-size: var(--text-detail);
   line-height: 1.55;
 }
 .x-static-caption b { color: #35514a; font-weight: 720; }
@@ -530,14 +530,14 @@ table.matrix {
   width: 100%;
   min-width: 720px;
   border-collapse: collapse;
-  font-size: 10.5px;
+  font-size: var(--text-body);
 }
 .matrix thead th {
   padding: 10px 13px;
   border-bottom: 1px solid #dde8e1;
   color: #4d675c;
   background: linear-gradient(180deg, #f7fbf8, #f1f7f3);
-  font-size: 8px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .1em;
   text-align: left;
@@ -555,14 +555,14 @@ table.matrix {
 .matrix td strong {
   display: block;
   color: #2d433d;
-  font-size: 11px;
+  font-size: var(--text-body);
   font-weight: 720;
 }
 .matrix td span.sub {
   display: block;
   margin-top: 2px;
   color: #7a8c83;
-  font-size: 9px;
+  font-size: var(--text-detail);
 }
 
 /* ---------- Checklist ---------- */
@@ -589,20 +589,20 @@ table.matrix {
 .check-no {
   color: #7c9188;
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: .08em;
 }
 .check-card h3 {
   margin: 6px 0 4px;
   color: #2d433d;
-  font-size: 11.5px;
+  font-size: var(--text-card-title);
   letter-spacing: -.01em;
 }
 .check-card p {
   margin: 0;
   color: #5c6e67;
-  font-size: 9.5px;
+  font-size: var(--text-body);
   line-height: 1.6;
 }
 
@@ -621,7 +621,7 @@ table.matrix {
   border-radius: 9px;
   color: #5c6e67;
   background: #fbfdfb;
-  font-size: 9.5px;
+  font-size: var(--text-body);
   line-height: 1.55;
 }
 .x-sources li::before {
