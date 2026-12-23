@@ -176,16 +176,6 @@ h1, h2, h3, h4, p, code { overflow-wrap: anywhere; }
   background: radial-gradient(#dededc .85px, transparent 1px) center / 18px 18px;
   mask-image: linear-gradient(100deg, #0003, #0004 39%, #000 74%, #0006);
 }
-.overview .intro::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  right: -1%;
-  top: 0;
-  bottom: 0;
-  width: 43%;
-  background: url("assets/blueprint.svg") center / contain no-repeat;
-}
 .eyebrow {
   display: flex;
   align-items: center;
@@ -1021,7 +1011,6 @@ a:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; border-r
 @media (max-width: 1220px) {
   .page-shell { width: calc(100% - 80px); }
   .overview .intro-main { max-width: 63%; }
-  .overview .intro::after { width: 39%; }
   .overview .stack-chips { gap: 6px; }
   a.stack-chip { padding: 6px 8px; }
   .flow-ribbon { gap: 7px; }
@@ -1116,7 +1105,6 @@ a:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; border-r
   .page-shell { width: calc(100% - 32px); }
   .intro { padding: 30px 0; }
   .overview .intro-main { max-width: 100%; }
-  .overview .intro::after { display: none; }
   h1 { font-size: clamp(30px, 8.5vw, 40px); }
   .intro-copy { margin-top: 12px; }
   .eyebrow { font-size: 11px; margin-bottom: 12px; gap: 8px; letter-spacing: .06em; }

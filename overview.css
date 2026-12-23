@@ -1,0 +1,114 @@
+:root {
+  --paper: #f3f6fb;
+  --ink: #101d36;
+  --muted: #53637c;
+  --line: #dbe3ef;
+  --cyan: #61e6ff;
+  --night: #081225;
+  --shadow-sm: 0 6px 22px -10px #0c26541c;
+}
+
+.site-header { color: #fff; }
+.site-header::before { background: var(--night); border-color: #88baff26; }
+.brand img { filter: invert(1) brightness(1.35) drop-shadow(0 0 8px #5deaff33); }
+.header-link, .search-trigger { color: #becde2; }
+.header-link:is(:hover, .is-current), .eyebrow { color: var(--cyan); }
+.header-link.is-current::after, .eyebrow::before {
+  background: var(--cyan);
+  box-shadow: 0 0 14px #25daff99;
+}
+.search-trigger, kbd, a.stack-chip {
+  background: #9fcaff0c;
+  border-color: #a2ccff36;
+}
+.site-header :focus-visible, .intro :focus-visible { outline-color: var(--cyan); }
+
+.intro { padding-block: clamp(44px, 4.4vw, 68px); }
+.intro::before {
+  bottom: -54px;
+  mask-image: none;
+  background:
+    radial-gradient(ellipse 46% 105% at 76% 42%, #144dad66, transparent 77%),
+    linear-gradient(100deg, var(--night) 5%, #081225df 32%, transparent 72%),
+    linear-gradient(#6aaeff0e 1px, transparent 1px) center / 40px 40px,
+    linear-gradient(90deg,#6aaeff0e 1px, transparent 1px) center / 40px 40px,
+    #091731;
+}
+.blueprint {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: -2%;
+  transform: translateY(-50%);
+  width: 48%;
+  aspect-ratio: 640 / 380;
+  background: url("assets/blueprint.svg") center / contain no-repeat;
+}
+.blueprint img {
+  position: absolute;
+  width: 17%;
+  left: 41.5%;
+  top: 30.8%;
+  transform: translateY(-50%) scaleY(.69) rotate(15deg);
+  filter: drop-shadow(0 0 14px #66efff66);
+}
+.eyebrow-line { background: #7395bd; }
+h1 { color: var(--cyan); font-size: clamp(42px, 4.7vw, 68px); }
+h1 span { color: #f5f9ff; }
+.intro-copy { color: #bdcce3; text-wrap: balance; max-width: 34em; line-height: 1.9; }
+.overview .stack-chips { margin-top: 30px; }
+a.stack-chip { color: #e6efff; font-weight: 500; }
+a.stack-chip:is(:hover,:focus-visible) {
+  color: var(--cyan);
+  border-color: #5dd9ff99;
+  box-shadow: inset 0 0 18px #50caff20;
+}
+.stack-chip :is([src$="rust.svg"],[src$="mcp.svg"]) { filter: brightness(0) invert(1); }
+.stack-chip svg { color: #9bcaff; }
+.path-panel {
+  position: relative;
+  border-color: transparent;
+  box-shadow: 0 12px 32px -12px #0d254833, 0 2px 5px #0d25480a;
+}
+.native-link {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #255fc3;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  padding-block: 6px;
+}
+.native-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.flow-path:first-child svg { color: #337be3; }
+.flow-core { color: #2059a6; border-color: #cfe2ff; background: #eff6ff; }
+.flow-link { color: #728bad; }
+.branch-connector { background-image: linear-gradient(#80b2f9,#80b2f9); }
+.branch-connector::before { border-color: #80b2f9; }
+.branch-connector span { background: #4187ee; }
+.branch-heading { background: linear-gradient(125deg, var(--accent-soft), transparent 70%); border-radius: 16px 16px 0 0; }
+.branch-index { color: var(--accent); }
+.branch-kicker { padding-right: 28px; }
+.branch-logo { filter: drop-shadow(0 4px 6px #0c183422); }
+
+@media (min-width: 721px) and (max-width: 1120px) {
+  .blueprint { right: -4%; width: 44%; }
+  .intro-copy { max-width: 95%; }
+}
+@media (max-width: 720px) {
+  .intro { display: flex; flex-direction: column; padding-block: 30px 20px; }
+  .intro::before { bottom: -36px; }
+  .blueprint { order: 1; position: relative; transform: none; right: auto; width: min(100%, 365px); margin: 10px auto 0; }
+  h1 { font-size: clamp(34px, 10vw, 48px); }
+  .overview .stack-chips { margin-top: 18px; }
+  a.stack-chip { padding-inline: 8px; }
+  .native-link { margin-left: 0; }
+}
+@media (max-width: 600px) {
+  html { scroll-padding-top: 110px; }
+  .header-nav { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 20px; }
+  .header-link { flex: none; }
+  .header-link.is-current::after { inset-inline: 0; }
+}
