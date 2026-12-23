@@ -3,11 +3,12 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#fafaf9">
+    <meta name="theme-color" content="#081225">
     <meta name="description" content="Python 架构图谱：CPython 3.15.3 最新稳定版、源码到字节码的执行链路、对象与分代 GC、GIL 与自由线程构建、uv 打包，以及 Python Sidecar 与 MCP 的进程边界。">
     <title>Python 架构图谱 · Ethan Wilkins</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="python.css">
+    <link rel="stylesheet" href="overview.css">
     <link rel="icon" href="assets/stack.svg">
     <script src="search.js" defer></script>
     <script src="tooltips.js" defer></script>
@@ -35,7 +36,7 @@
         </button>
       </header>
 
-      <main id="top">
+      <main id="top" class="topic topic-python">
         <section class="intro" aria-labelledby="page-title">
           <p class="eyebrow">PYTHON BLUEPRINT <span class="eyebrow-line"></span> 05 / 07</p>
           <div class="intro-row">
@@ -43,9 +44,6 @@
               <h1 id="page-title">Python <span>架构图谱</span></h1>
               <p class="intro-copy">从源码编译到字节码执行，了解 CPython 如何管理内存与线程，再看桌面应用如何用 uv 锁定依赖，并通过 MCP 接入独立的 Python 进程。</p>
               <p class="version-note">CPython 3.15.3 · 2026-12-08 发布 <span>悬停或聚焦条目查看说明</span></p>
-            </div>
-            <div class="intro-aside">
-              <div class="version-pill"><span class="status-dot"></span> Python <strong class="versioned tech-tip" tabindex="0" aria-label="Python 3.15.3，当前最新稳定版。" data-tip="CPython 3.15.3：2026-12-08 发布的 3.15 系列补丁版，处于 bugfix 维护阶段。" data-package="python" data-version="3.15.3" data-package-name="Python" data-package-url="https://www.python.org/downloads/">3.15.3</strong> <span>Latest stable</span></div>
               <div class="stack-chips" aria-label="Python 架构能力标签">
                 <span class="stack-chip chip-runtime">CPython</span>
                 <span class="stack-chip chip-bytecode">Bytecode</span>
@@ -55,6 +53,10 @@
                 <span class="stack-chip chip-uv">uv</span>
                 <span class="stack-chip chip-sidecar">Sidecar</span>
               </div>
+            </div>
+            <div class="intro-aside">
+              <div class="blueprint" aria-hidden="true"><img src="assets/python.svg" alt=""></div>
+              <div class="version-pill"><span class="status-dot"></span> Python <strong class="versioned tech-tip" tabindex="0" aria-label="Python 3.15.3，当前最新稳定版。" data-tip="CPython 3.15.3：2026-12-08 发布的 3.15 系列补丁版，处于 bugfix 维护阶段。" data-package="python" data-version="3.15.3" data-package-name="Python" data-package-url="https://www.python.org/downloads/">3.15.3</strong> <span>Latest stable</span></div>
             </div>
           </div>
         </section>

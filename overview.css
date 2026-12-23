@@ -112,3 +112,86 @@ a.stack-chip:is(:hover,:focus-visible) {
   .header-link { flex: none; }
   .header-link.is-current::after { inset-inline: 0; }
 }
+
+/* Architecture topics */
+.topic .intro-main { width: 55%; }
+.topic .intro-aside {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 45%;
+  max-width: 590px;
+  justify-items: center;
+  gap: 0;
+}
+.intro-aside .blueprint {
+  position: relative;
+  inset: auto;
+  transform: none;
+  width: 100%;
+  margin: 0;
+  order: 0;
+}
+.blueprint img:is([src$="rust.svg"], [src$="mcp.svg"]) {
+  filter: brightness(0) invert(1) drop-shadow(0 0 12px #5adfff88);
+}
+.blueprint img[src$="python.svg"] { filter: brightness(1.3) drop-shadow(0 0 12px #5adfff88); }
+.topic-native h1 { font-size: clamp(32px, 3.65vw, 53px); }
+.topic .version-note { color: #96abc8; }
+.version-note span { border-color: #416080; }
+.topic .stack-chips { justify-content: flex-start; margin-top: 23px; gap: 7px; }
+.topic .stack-chip, .version-pill {
+  color: #e3efff;
+  border-color: #a2ccff36;
+  background: #9fcaff0c;
+  font-size: 12px;
+  padding: 7px 10px;
+  font-weight: 500;
+}
+.version-pill { background: #081730a6; font-family: var(--font-mono); }
+.version-pill strong { color: var(--cyan); }
+.version-pill .status-dot { background: #59eac0; box-shadow: 0 0 8px #59eac077; }
+.section-kicker, .flow-path-label b { color: #2761b8; }
+.native-compare, .n-toc {
+  position: relative;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px -12px #0d254833, 0 2px 5px #0d25480a;
+}
+.native-compare { margin: 0 0 26px; padding: clamp(16px, 2vw, 26px); }
+.n-toc-head b, .n-toc-links a { color: var(--ink); }
+.n-toc-head span, .n-toc-links a span { color: #366dc2; }
+.n-toc-links a { background: #f6f9ff; border-color: var(--line); }
+.n-toc-links a:hover { background: #eaf3ff; border-color: #9bc5ff; color: #2059a6; }
+
+@media (min-width: 721px) and (max-width: 960px) {
+  .topic .intro-main { width: 59%; }
+  .topic .intro-aside { width: 41%; }
+  .topic .version-pill { font-size: 11px; gap: 5px; }
+}
+@media (max-width: 720px) {
+  .topic .intro-main { width: 100%; }
+  .topic .intro-row { gap: 12px; }
+  .topic .intro-aside { position: static; transform: none; width: min(100%, 365px); align-self: center; }
+  .topic .stack-chips { margin-top: 16px; }
+  .topic .stack-chip { padding: 5px 8px; }
+  .topic-native h1, .native-overview h1 { font-size: clamp(24px, 7.4vw, 42px); }
+  .native-overview .intro { padding-bottom: 20px; }
+}
+@media (min-width: 761px) {
+  .n-toc-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1100px) {
+  .n-toc-links { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (min-width: 721px) {
+  .native-overview .blueprint { width: 43%; }
+  .native-overview .stack-chips { gap: 6px; }
+  .native-overview .stack-chip { padding-inline: 7px; }
+  .topic .intro { min-height: min(31vw, 416px); }
+}
+@media (min-width: 721px) and (max-width: 1120px) {
+  .native-overview .blueprint { width: 40%; right: -2%; }
+}

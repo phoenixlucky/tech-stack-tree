@@ -3,11 +3,12 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#fafaf9">
+    <meta name="theme-color" content="#081225">
     <meta name="description" content="X Web 架构图谱：旧版 React Native for Web 客户端渲染与新版流式 SSR 对比，三类访客路由、四项变化、api.x.com 接口迁移，以及 22 秒到 2.7 秒的实验室口径和静态预渲染对照。">
     <title>X Web 架构图谱 · Ethan Wilkins</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="x.css">
+    <link rel="stylesheet" href="overview.css">
     <link rel="icon" href="assets/stack.svg">
     <script src="search.js" defer></script>
     <script src="tooltips.js" defer></script>
@@ -34,7 +35,7 @@
         </button>
       </header>
 
-      <main id="top">
+      <main id="top" class="topic topic-x">
         <section class="intro" aria-labelledby="page-title">
           <p class="eyebrow">X WEB BLUEPRINT <span class="eyebrow-line"></span> 06 / 07</p>
           <div class="intro-row">
@@ -42,9 +43,6 @@
               <h1 id="page-title">X Web <span>架构图谱</span></h1>
               <p class="intro-copy">X 将页面渲染迁到服务端，同时调整路由和 API。本文对照新旧架构，分析慢速网络下个人主页首帖显示时间从 22 秒降至 2.7 秒的测试条件。</p>
               <p class="version-note">数据来源 · X Engineering，2026-11-04 <span>悬停或聚焦条目查看说明</span></p>
-            </div>
-            <div class="intro-aside">
-              <div class="version-pill"><span class="status-dot"></span> X Web <strong>2026 rewrite</strong> <span>2026-11-04</span></div>
               <div class="stack-chips" aria-label="X Web 架构标签">
                 <span class="stack-chip chip-rnw">React Native Web</span>
                 <span class="stack-chip chip-ssr">Streaming SSR</span>
@@ -53,6 +51,10 @@
                 <span class="stack-chip chip-api">api.x.com</span>
                 <span class="stack-chip chip-perf">22s → 2.7s</span>
               </div>
+            </div>
+            <div class="intro-aside">
+              <div class="blueprint" aria-hidden="true"><img src="assets/x.svg" alt=""></div>
+              <div class="version-pill"><span class="status-dot"></span> X Web <strong>2026 rewrite</strong> <span>2026-11-04</span></div>
             </div>
           </div>
         </section>

@@ -3,11 +3,12 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#fafaf9">
+    <meta name="theme-color" content="#081225">
     <meta name="description" content="Agent 架构图谱：从 CLI、TUI、桌面端与 API 入口，到会话循环、上下文装配、模型调用，以及 MCP、Skill、插件、Agent、命令、工具与权限策略的完整扩展架构。">
     <title>Agent 架构图谱 · Ethan Wilkins</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="agent.css">
+    <link rel="stylesheet" href="overview.css">
     <link rel="icon" href="assets/stack.svg">
     <script src="search.js" defer></script>
     <script src="tooltips.js" defer></script>
@@ -34,7 +35,7 @@
         </button>
       </header>
 
-      <main id="top">
+      <main id="top" class="topic topic-agent">
         <section class="intro" aria-labelledby="page-title">
           <p class="eyebrow">AGENT BLUEPRINT <span class="eyebrow-line"></span> 03 / 07</p>
           <div class="intro-row">
@@ -42,9 +43,6 @@
               <h1 id="page-title">Agent <span>架构图谱</span></h1>
               <p class="intro-copy">跟随一次用户请求，了解 Agent 如何组装上下文、调用模型和执行工具，再比较 MCP、Skill 与插件的接入方式和权限边界。</p>
               <p class="version-note">参考实现 · OpenCode V2 <span>悬停或聚焦条目查看说明</span></p>
-            </div>
-            <div class="intro-aside">
-              <div class="version-pill"><span class="status-dot"></span> Agent Runtime <strong>Client ↔ Server</strong> <span>V2</span></div>
               <div class="stack-chips" aria-label="Agent 架构能力标签">
                 <span class="stack-chip chip-cli">CLI / TUI</span>
                 <span class="stack-chip chip-vue">Desktop / Web</span>
@@ -55,6 +53,10 @@
                 <span class="stack-chip chip-python">Agent</span>
                 <span class="stack-chip chip-go">Policy</span>
               </div>
+            </div>
+            <div class="intro-aside">
+              <div class="blueprint" aria-hidden="true"><img src="assets/agent.svg" alt=""></div>
+              <div class="version-pill"><span class="status-dot"></span> Agent Runtime <strong>Client ↔ Server</strong> <span>V2</span></div>
             </div>
           </div>
         </section>

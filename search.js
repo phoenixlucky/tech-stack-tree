@@ -81,3 +81,19 @@
     }
   });
 })();
+
+// Keep the active page visible when the header navigation becomes scrollable.
+(() => {
+  const nav = document.querySelector(".header-nav");
+  const current = nav?.querySelector('[aria-current="page"]');
+  if (!current) return;
+
+  function centerCurrentPage() {
+    if (nav.scrollWidth <= nav.clientWidth) return;
+    const item = current.getBoundingClientRect();
+    nav.scrollLeft += item.left - nav.getBoundingClientRect().left + (item.width - nav.clientWidth) / 2;
+  }
+
+  centerCurrentPage();
+  window.addEventListener("resize", centerCurrentPage);
+})();
